@@ -40,15 +40,25 @@ function callBackend(method, params = {}) {
 // Renderer -> main -> Python
 ipcMain.handle('backend', (_event, method, params) => callBackend(method, params));
 
-app.whenReady().then(async () => {
-  startBackend();
-  const win = new BrowserWindow({
+function createWindow() {
+  return new BrowserWindow({
     width: 800,
     height: 600,
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
-  win.loadFile('chat/index.html');
-  win.loadFile('my_apps/clock/index.html');
+}
+
+// Opens an app from my_apps/<name> in its own window, using the shared template
+function openApp(name) {
+  const win = createWindow();
+  win.loadFile('my_apps/index.html', { query: { app: name } });
+  return win;
+}
+
+app.whenReady().then(async () => {
+  startBackend();
+  createWindow().loadFile('chat/index.html');
+  openApp('clock');
   let response = await callBackend("ping",{})
   console.log(response)
 });

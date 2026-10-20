@@ -28,3 +28,9 @@ html, body {
   font-size: 3rem;
   font-family: monospace;
 }
+
+.button_input {
+  font-size: 1.5rem;
+  font-family: monospace;
+  cursor: pointer;
+}

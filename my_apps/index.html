@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="global.css">
+</head>
+<body>
+  <main id="application" class="grid"></main>
+  <!-- Starter template for every app: open as index.html?app=<folder>
+       and that folder's app.js injects its own HTML into #application -->
+  <script type="module">
+    const app = new URLSearchParams(location.search).get("app");
+    document.title = app;
+    import(`./${app}/app.js`).catch((err) => {
+      document.getElementById("application").textContent = `Could not load app "${app}": ${err.message}`;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
