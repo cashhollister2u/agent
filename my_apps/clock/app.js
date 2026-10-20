@@ -1,13 +1,15 @@
-const timeEl = document.getElementById('time');
-const dateEl = document.getElementById('date');
+import { DataComponent } from "../../app_components.js/DataComponent.js";
+import { DisplayComponent } from "../../app_components.js/DisplayComponent.js";
 
-function tick() {
+function getCurrentTime() {
   const now = new Date();
-  timeEl.textContent = now.toLocaleTimeString();
-  dateEl.textContent = now.toLocaleDateString(undefined, {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-  });
+  const h = String(now.getHours()).padStart(2, "0");
+  const m = String(now.getMinutes()).padStart(2, "0");
+  const s = String(now.getSeconds()).padStart(2, "0");
+  return `${h}:${m}:${s}`;
 }
 
-tick();
-setInterval(tick, 1000);
+// --- Wiring them together ---
+const data_component = new DataComponent(getCurrentTime);
+const display_component = new DisplayComponent(document.getElementById("application"), data_component, "4 / 8", "4 / 8");
+

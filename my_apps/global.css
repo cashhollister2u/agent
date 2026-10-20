@@ -1,0 +1,30 @@
+/* Shared styles for every app in my_apps.
+   Link this before the app's own style.css:
+   <link rel="stylesheet" href="../global.css"> */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+/* 10x10 layout grid; place app elements with grid-column / grid-row */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+  gap: 4px;
+  height: 100vh;
+  padding: 4px;
+}
+
+.display_component {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-family: monospace;
+}

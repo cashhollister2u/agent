@@ -48,7 +48,7 @@ app.whenReady().then(async () => {
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   win.loadFile('chat/index.html');
-  // win.loadFile('my_apps/clock/index.html');
+  win.loadFile('my_apps/clock/index.html');
   let response = await callBackend("ping",{})
   console.log(response)
 });
