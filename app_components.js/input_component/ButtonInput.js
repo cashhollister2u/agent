@@ -1,15 +1,14 @@
 // Creates a button in its own element inside parent and calls on_click when pressed
 export class ButtonInput {
-  constructor(parent, label, on_click, grid_column = "1 / 2", grid_row = "1 / 2") {
+  constructor(parent, value, grid_column = "1 / 2", grid_row = "1 / 2") {
     this.element = document.createElement("button");
     this.element.type = "button";
     this.element.classList.add("button_input");
-    this.setLabel(label);
+    this.setValue(value);
     this.setPosition(grid_column, grid_row);
     parent.appendChild(this.element);
 
-    this.on_click = on_click;
-    this.handleClick = () => this.on_click(this.label);
+    this.handleClick = () => this.value;
     this.element.addEventListener("click", this.handleClick);
   }
 
@@ -18,9 +17,9 @@ export class ButtonInput {
     this.element.style.gridRow = grid_row;
   }
 
-  setLabel(label) {
-    this.label = label;
-    this.element.textContent = label;
+  setValue(value) {
+    this.value = value;
+    this.element.textContent = value;
   }
 
   setDisabled(disabled) {

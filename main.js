@@ -58,7 +58,7 @@ function openApp(name) {
 app.whenReady().then(async () => {
   startBackend();
   createWindow().loadFile('chat/index.html');
-  openApp('clock');
+  openApp('calculator');
   let response = await callBackend("ping",{})
   console.log(response)
 });
