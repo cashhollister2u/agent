@@ -171,3 +171,12 @@ body {
 .popup_content textarea {
   width: 100%;
 }
+
+/* Parameters field stretches to fill the row beside the Test button */
+.popup_test_row {
+  width: 100%;
+}
+
+.popup_test_row input {
+  flex: 1;
+}

@@ -15,18 +15,41 @@ export class DataPopup extends Popup {
     this.testResult = document.createElement("span")
     this.testResult.innerText = ""
 
+    // Arguments for the test run only; not saved with the function
+    this.testParams = document.createElement("input");
+    this.testParams.type = "text";
+    this.testParams.placeholder = 'Test parameters, e.g. 2, "hi", [1, 2]';
+
     this.testBtn = document.createElement("button");
     this.testBtn.innerText = "Test";
-    this.testBtn.addEventListener("click", () => this.testFunc(this.input.value.trim()));
+    this.testBtn.addEventListener("click", () => this.runTest());
 
     // Popup only adds what buildContent returns, so wrap both elements
     const buttons = document.createElement("div");
-    buttons.classList.add("popup_buttons");
-    buttons.append(this.testBtn)
+    buttons.classList.add("popup_buttons", "popup_test_row");
+    buttons.append(this.testParams, this.testBtn)
     const content = document.createElement("div");
     content.classList.add("popup_content");
     content.append(this.input, this.testResult, buttons);
     return content;
+  }
+
+  // Parses the parameters field and runs the function with them
+  runTest() {
+    let args;
+    try {
+      args = this.parseParams(this.testParams.value.trim());
+    } catch (err) {
+      this.testResult.innerText = `Invalid parameters: ${err.message}`;
+      return;
+    }
+    this.testFunc(this.input.value.trim(), ...args);
+  }
+
+  // Turns 'a, b, c' into [a, b, c] using JavaScript syntax, so strings need quotes
+  parseParams(paramString) {
+    if (!paramString) return [];
+    return new Function(`return [${paramString}]`)();
   }
 
   testFunc(funcString, ...args) {
