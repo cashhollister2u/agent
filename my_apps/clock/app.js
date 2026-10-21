@@ -1,6 +1,6 @@
-import { DataComponent } from "../../app_components.js/DataComponent.js";
-import { DisplayComponent } from "../../app_components.js/DisplayComponent.js";
-import { ButtonInput } from "../../app_components.js/input_component/ButtonInput.js";
+import { DataComponent } from "../../app_components/DataComponent.js";
+import { DisplayComponent } from "../../app_components/DisplayComponent.js";
+import { ButtonInput } from "../../app_components/input_component/ButtonInput.js";
 
 function getCurrentTime() {
   const now = new Date();
