@@ -2,18 +2,19 @@ import { Popup } from "./Popup.js";
 
 // Popup with a single text area
 export class DataPopup extends Popup {
-  constructor(value, on_save){
-    super("Enter Function", value, on_save)
+  constructor(dataFunction, on_save){
+    super("Enter Function", dataFunction, on_save)
   }
 
-  buildContent(value) {
+  buildContent(dataFunction) {
     this.input = document.createElement("textarea");
     this.input.rows = 30;                  
     this.input.cols = 80;                
     this.input.placeholder = 'Type your JavaScript function here...';
+    this.input.innerText = dataFunction ? dataFunction : "";
 
     this.testResult = document.createElement("span")
-    this.testResult.innerText = ""
+    this.testResult.innerText = "";
 
     // Arguments for the test run only; not saved with the function
     this.testParams = document.createElement("input");
@@ -52,21 +53,41 @@ export class DataPopup extends Popup {
     return new Function(`return [${paramString}]`)();
   }
 
+  // Turns the typed code into a real function; throws if it isn't one
+  parseFunction(funcString) {
+    // We use "return" so that the expression inside the string is evaluated and returned
+    const actualFunction = new Function(`return (${funcString})`)();
+    if (typeof actualFunction !== 'function') {
+        throw new TypeError('The provided string did not resolve to a valid function.');
+    }
+    return actualFunction;
+  }
+
+  // Save button: hands the parsed function to the node instead of a single value
+  submit() {
+    let newFunction;
+    try {
+      newFunction = this.parseFunction(this.input.value.trim());
+    } catch (err) {
+      // Keep the popup open so the user can fix the code
+      this.testResult.innerText = String(err.message);
+      return;
+    }
+    // Label shows the result with the current test parameters, or stays the same if that fails
+    let args = [];
+    try { args = this.parseParams(this.testParams.value.trim()); } catch {}
+    const result = this.testFunc(this.input.value.trim(), ...args);
+    const newLabel = result.success ? String(result.output) : this.value;
+
+    this.on_save(newLabel, newFunction);
+    this.close();
+  }
+
   testFunc(funcString, ...args) {
     try {
-        // 1. Convert the string into an executable function wrapper
-        // We use "return" so that the expression inside the string is evaluated and returned
-        const parsedFunction = new Function(`return (${funcString})`);
-        
-        // 2. Extract the actual function reference
-        const actualFunction = parsedFunction();
-        
-        // 3. Check if the parsed result is a valid function before calling it
-        if (typeof actualFunction !== 'function') {
-            throw new TypeError('The provided string did not resolve to a valid function.');
-        }
-        
-        // 4. Execute the function with any provided arguments and return the result
+        const actualFunction = this.parseFunction(funcString);
+
+        // Execute the function with any provided arguments and return the result
         const output = actualFunction(...args);
         
         this.testResult.innerText = String(output)
@@ -78,7 +99,7 @@ export class DataPopup extends Popup {
         };
         
     } catch (err) {
-        // 5. Catch any compilation or runtime execution errors
+        // Catch any compilation or runtime execution errors
         this.testResult.innerText = String(err.message)
         return {
             success: false,
@@ -87,9 +108,10 @@ export class DataPopup extends Popup {
         };
     }
     };
-
+  
   getValue() {
-    const testResult = this.testFunc(this.input.value.trim())
+    try { args = this.parseParams(this.testParams.value.trim()); } catch {}
+    const testResult = this.testFunc(this.input.value.trim(), ...args)
     if (testResult.success) {
         return testResult.output
     }

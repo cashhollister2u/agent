@@ -1,6 +1,8 @@
 // Modal popup; subclasses fill in the body via buildContent()
 export class Popup {
   constructor(title, value, on_save) {
+    this.value = value;
+    this.on_save = on_save;
     this.overlay = document.createElement("div");
     this.overlay.classList.add("popup_overlay");
 
@@ -22,23 +24,25 @@ export class Popup {
     this.overlay.appendChild(popup);
     document.body.appendChild(this.overlay);
 
-    const submit = () => {
-      const new_value = this.getValue();
-      if (new_value) on_save(new_value);
-      this.close();
-    };
-    save.addEventListener("click", submit);
+    save.addEventListener("click", () => this.submit());
     cancel.addEventListener("click", () => this.close());
     // Clicking the dimmed background closes the popup
     this.overlay.addEventListener("pointerdown", (e) => {
       if (e.target === this.overlay) this.close();
     });
     this.overlay.addEventListener("keydown", (e) => {
-      // if (e.key === "Enter") submit();
+      // if (e.key === "Enter") this.submit();
       if (e.key === "Escape") this.close();
     });
 
     this.focus();
+  }
+
+  // Save button; subclasses can override to pass more than getValue() to on_save
+  submit() {
+    const new_value = this.getValue();
+    if (new_value) this.on_save(new_value);
+    this.close();
   }
 
   // Subclasses override these

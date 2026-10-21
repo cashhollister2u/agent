@@ -55,6 +55,11 @@ export class NodeSquare {
 
   onDisconnect() {}
 
+  // Value this node sends out of its output port; subclasses override
+  getOutput() {
+    return this.label.innerText;
+  }
+
   setPosition(x, y) {
     // Keep the square inside the canvas
     const max_x = this.canvas.element.clientWidth - SQUARE_SIZE;
