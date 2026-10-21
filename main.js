@@ -40,10 +40,10 @@ function callBackend(method, params = {}) {
 // Renderer -> main -> Python
 ipcMain.handle('backend', (_event, method, params) => callBackend(method, params));
 
-function createWindow() {
+function createWindow(width = 800, height = 600) {
   return new BrowserWindow({
-    width: 800,
-    height: 600,
+    width,
+    height,
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
 }
@@ -58,7 +58,8 @@ function openApp(name) {
 app.whenReady().then(async () => {
   startBackend();
   createWindow().loadFile('chat/index.html');
-  openApp('calculator');
+  openApp('clock');
+  createWindow(1200, 900).loadFile('app_builder/index.html');
   let response = await callBackend("ping",{})
   console.log(response)
 });
