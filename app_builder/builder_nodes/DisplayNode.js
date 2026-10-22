@@ -9,11 +9,11 @@ export class DisplayNode extends NodeSquare {
 
   onConnect(other, port) {
     if (port !== "input") return;
-    this.setLabel(`Showing: ${other.label.innerText}`);
+    this.setValue(`Showing: ${other.value.innerText}`);
   }
 
   onDisconnect(other, port) {
     if (port !== "input") return
-    this.setLabel(this.defaultLabel)
+    this.setValue(this.defaultValue)
   }
 }

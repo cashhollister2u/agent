@@ -1,33 +1,45 @@
 // A colored, draggable square; subclasses add an input port (left) and/or output port (right)
 
+import { ContextMenu } from "../popup/ContextMenu.js";
+
 const SQUARE_SIZE = 90; // keep in sync with .node_square width/height in style.css
 
 
 export class NodeSquare {
   constructor(value, app_component, canvas, color, x, y) {
     this.id = crypto.randomUUID();
-    this.defaultLabel = value;
+    this.defaultValue = value;
     this.app_component = app_component;
     this.canvas = canvas;
     this.element = document.createElement("div");
     this.element.classList.add("node_square");
     this.element.style.background = color;
 
-    // Label lives in its own span so changing it doesn't wipe out the ports
-    this.label = document.createElement("span");
-    this.label.classList.add("node_label");
-    this.label.innerText = value;
-    this.element.appendChild(this.label);
+    // value lives in its own span so changing it doesn't wipe out the ports
+    this.value = document.createElement("span");
+    this.value.classList.add("node_value");
+    this.value.innerText = value;
+    this.element.appendChild(this.value);
 
     canvas.element.appendChild(this.element);
     this.setPosition(x, y);
 
     this.element.addEventListener("pointerdown", (e) => this.startDrag(e));
-    // Right-click deletes the square
+    // Right-click opens a menu to change the value or delete the square
     this.element.addEventListener("contextmenu", (e) => {
       e.preventDefault();
-      canvas.removeSquare(this);
+      this.openContextMenu(e.clientX, e.clientY);
     });
+  }
+
+  openContextMenu(client_x, client_y) {
+    const items = [];
+    // Only offer "Change value" on nodes that have an editor (they override changeValue)
+    if (this.changeValue !== NodeSquare.prototype.changeValue) {
+      items.push({ label: "Change value", action: () => this.changeValue() });
+    }
+    items.push({ label: "Delete", action: () => this.canvas.removeSquare(this) });
+    new ContextMenu(client_x, client_y, items);
   }
 
   // Subclasses call these to choose which connection points they have
@@ -44,12 +56,11 @@ export class NodeSquare {
     this.output.addEventListener("pointerdown", (e) => this.startConnection(e));
   }
 
-  setLabel(newValue) {
-    this.label.innerText = newValue;
+  setValue(newValue) {
+    this.value.innerText = newValue;
   }
 
-  // Called on a left-click that didn't move the square; subclasses override
-  onClick() {}
+  changeValue() {}
 
   onConnect() {}
 
@@ -57,7 +68,7 @@ export class NodeSquare {
 
   // Value this node sends out of its output port; subclasses override
   getOutput() {
-    return this.label.innerText;
+    return this.value.innerText;
   }
 
   setPosition(x, y) {
@@ -71,7 +82,7 @@ export class NodeSquare {
   }
 
   startDrag(e) {
-    if (e.button !== 0) return; // left button only; right-click deletes
+    if (e.button !== 0) return; // left button only; right-click opens the menu
     if (e.target !== this.element) return; // ports handle their own pointer events
     e.preventDefault();
     const start = this.canvas.toCanvas(e.clientX, e.clientY);
@@ -93,7 +104,6 @@ export class NodeSquare {
       this.element.classList.remove("dragging");
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      if (!moved) this.onClick();
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);

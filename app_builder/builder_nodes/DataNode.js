@@ -14,9 +14,9 @@ export class DataNode extends NodeSquare {
     this.dataFunction = newFunction;
   }
 
-  onClick() {
-    new DataPopup(this.dataFunction, (newLabel, newFunction) => {
-    this.setLabel(newLabel);
+  changeValue() {
+    new DataPopup(this.dataFunction, (new_value, newFunction) => {
+    this.setValue(new_value);
     this.setDataFunction(newFunction)
     })
   }
@@ -35,9 +35,9 @@ export class DataNode extends NodeSquare {
   // Re-runs the function and shows the result (or the error) on the node
   run() {
     try {
-      this.setLabel(String(this.getOutput()));
+      this.setValue(String(this.getOutput()));
     } catch (err) {
-      this.setLabel(`Error: ${err.message}`);
+      this.setValue(`Error: ${err.message}`);
     }
   }
 
