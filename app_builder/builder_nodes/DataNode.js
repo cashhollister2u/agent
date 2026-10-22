@@ -1,4 +1,5 @@
 import { NodeSquare } from "./NodeSquare.js";
+import { DisplayNode } from "./DisplayNode.js";
 import { DataPopup } from "../popup/DataPopup.js";
 
 export class DataNode extends NodeSquare {
@@ -6,8 +7,8 @@ export class DataNode extends NodeSquare {
     super(value, app_component, canvas, color, x, y)
     this.addInputPort();
     this.addOutputPort();
-    this.args = [];
-    this.dataFunction = null;
+    this.args = []; // [{ fromId, value }] in the order they arrived
+    this.dataFunction = function(args) { return args; };
   }
 
   setDataFunction(newFunction) {
@@ -21,33 +22,71 @@ export class DataNode extends NodeSquare {
     })
   }
 
-  // Values coming in through the input port, one per connected node
+  // Button presses: every press adds a new value at the end
+  appendArg(fromId, value) {
+    this.args.push({ fromId, value });
+  }
+
+  // Data node inputs: one slot per node, updated where it already sits
+  setArg(fromId, value) {
+    const existing = this.args.find((arg) => arg.fromId === fromId);
+    if (existing) existing.value = value;
+    else this.args.push({ fromId, value });
+  }
+
   getArgs() {
-    return this.canvas.inputsOf(this).map((node) => node.getOutput());
+    return this.args.map((arg) => arg.value);
+  }
+
+  // Drop everything a node sent when its link is removed
+  removeArgsFrom(fromId) {
+    this.args = this.args.filter((arg) => arg.fromId !== fromId);
+  }
+
+  clearArgs() {
+    this.args = []
   }
 
   // Runs the saved function on the connected inputs; throws if it fails
   getOutput() {
     if (!this.dataFunction) throw new Error("No function saved");
-    return this.dataFunction(...this.getArgs());
+    return this.dataFunction(this.getArgs());
   }
 
   // Re-runs the function and shows the result (or the error) on the node
   run() {
     try {
-      this.setValue(String(this.getOutput()));
+      const output = this.getOutput()
+      this.setValue(String(output));
+      this.updateConnections(output)
     } catch (err) {
-      this.setValue(`Error: ${err.message}`);
+      const output = `Error: ${err.message}`
+      this.setValue(output);
+      this.updateConnections(output)
     }
   }
 
+  updateConnections(output) {
+    const nodes = this.canvas.outputsOf(this);
+    nodes.forEach(node => {
+      if (node instanceof DataNode) {
+        node.setArg(this.id, output)
+        node.run()
+      };
+      if (node instanceof DisplayNode) {
+        node.setValue(this.value.innerText)
+      }
+    });
+  }
+
   onConnect(other, port) {
-    if (port !== "input") return;
+    // if (port !== "input") return;
     this.run();
   }
 
   onDisconnect(other, port) {
-    if (port !== "input") return;
-    this.run();
+    if (port !== "input") return
+    this.removeArgsFrom(other.id)
+    this.run()
   }
 }

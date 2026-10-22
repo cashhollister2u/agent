@@ -8,8 +8,7 @@ export class DisplayNode extends NodeSquare {
   }
 
   onConnect(other, port) {
-    if (port !== "input") return;
-    this.setValue(`Showing: ${other.value.innerText}`);
+    this.setValue(other.value.innerText);
   }
 
   onDisconnect(other, port) {

@@ -62,6 +62,8 @@ export class NodeSquare {
 
   changeValue() {}
 
+  updateConnections() {}
+
   onConnect() {}
 
   onDisconnect() {}
@@ -104,6 +106,7 @@ export class NodeSquare {
       this.element.classList.remove("dragging");
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      if (!moved) this.onClick();
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
