@@ -72,6 +72,28 @@ body {
   font-weight: bold;
 }
 
+/* Label on top, Data node results underneath */
+.node_square {
+  flex-direction: column;
+}
+
+/* Data node's latest result, under its label */
+.node_result {
+  pointer-events: none;
+  max-width: 100%;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Label field above the function editor */
+.popup_content > input {
+  width: 100%;
+}
+
 .node_square.dragging {
   cursor: grabbing;
 }
@@ -101,7 +123,7 @@ body {
 }
 
 /* Let clicks on the value fall through to the square so dragging still works */
-.node_value {
+.node_label {
   pointer-events: none;
   padding: 0 6px;
   overflow-wrap: anywhere;

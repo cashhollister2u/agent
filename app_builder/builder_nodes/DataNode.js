@@ -3,22 +3,24 @@ import { DisplayNode } from "./DisplayNode.js";
 import { DataPopup } from "../popup/DataPopup.js";
 
 export class DataNode extends NodeSquare {
-  constructor(value, app_component, canvas, color, x, y) {
-    super(value, app_component, canvas, color, x, y)
+  constructor(label, value, app_component, canvas, color, x, y) {
+    super(label, value, app_component, canvas, color, x, y)
     this.addInputPort();
     this.addOutputPort();
     this.args = []; // [{ fromId, value }] in the order they arrived
-    this.dataFunction = function(args) { return args; };
-  }
 
-  setDataFunction(newFunction) {
-    this.dataFunction = newFunction;
+    // Latest result shows under the label so the label can stay a name
+    this.resultText = document.createElement("span");
+    this.resultText.classList.add("node_result");
+    this.element.appendChild(this.resultText);
+    this.setValue(function(args) { return args; })
   }
 
   changeValue() {
-    new DataPopup(this.dataFunction, (new_value, newFunction) => {
-    this.setValue(new_value);
-    this.setDataFunction(newFunction)
+    new DataPopup(this.label.innerText, this.value, (newLabel, newValue) => {
+    this.setLabel(newLabel);
+    this.setValue(newValue);
+    this.run(); // show the new result and pass it downstream
     })
   }
 
@@ -35,7 +37,7 @@ export class DataNode extends NodeSquare {
   }
 
   getArgs() {
-    return this.args.map((arg) => arg.value);
+    return this.args.map((arg) => arg.value).flat(Infinity);;
   }
 
   // Drop everything a node sent when its link is removed
@@ -49,21 +51,20 @@ export class DataNode extends NodeSquare {
 
   // Runs the saved function on the connected inputs; throws if it fails
   getOutput() {
-    if (!this.dataFunction) throw new Error("No function saved");
-    return this.dataFunction(this.getArgs());
+    if (typeof this.value !== "function") throw new Error("No function saved");
+    console.log(this.getArgs())
+    return this.value(this.getArgs());
   }
 
   // Re-runs the function and shows the result (or the error) on the node
   run() {
     try {
-      const output = this.getOutput()
-      this.setValue(String(output));
-      this.updateConnections(output)
+      this.result = this.getOutput();
     } catch (err) {
-      const output = `Error: ${err.message}`
-      this.setValue(output);
-      this.updateConnections(output)
+      this.result = `Error: ${err.message}`;
     }
+    this.resultText.innerText = String(this.result);
+    this.updateConnections(this.result);
   }
 
   updateConnections(output) {
@@ -74,7 +75,7 @@ export class DataNode extends NodeSquare {
         node.run()
       };
       if (node instanceof DisplayNode) {
-        node.setValue(this.value.innerText)
+        node.setLabel(String(output))
       }
     });
   }

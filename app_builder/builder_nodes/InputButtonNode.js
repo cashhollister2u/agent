@@ -5,8 +5,8 @@ import { DisplayNode } from "./DisplayNode.js";
 
 
 export class InputButtonNode extends NodeSquare {
-  constructor(value, app_component, canvas, color, x, y) {
-    super(value, app_component, canvas, color, x, y)
+  constructor(label, value, app_component, canvas, color, x, y) {
+    super(label, value, app_component, canvas, color, x, y)
     this.addOutputPort();
   }
 
@@ -14,11 +14,11 @@ export class InputButtonNode extends NodeSquare {
     const nodes = this.canvas.outputsOf(this);
     nodes.forEach(node => {
       if (node instanceof DataNode) {
-        node.appendArg(this.id, this.value.innerText)
+        node.appendArg(this.id, this.value)
         node.run()
       };
       if (node instanceof DisplayNode) {
-        node.setValue(this.value.innerText)
+        node.setLabel(String(this.value))
       }
     });
   }
@@ -28,6 +28,9 @@ export class InputButtonNode extends NodeSquare {
   }
 
   changeValue() {
-    new InputPopup(this.value.innerText, (new_value) => this.setValue(new_value));
+    new InputPopup(this.label.innerText, this.value, (newLabel, newValue) => {
+      this.setValue(newValue);
+      this.setLabel(newLabel);
+    });
   }
 }

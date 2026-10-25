@@ -6,20 +6,22 @@ const SQUARE_SIZE = 90; // keep in sync with .node_square width/height in style.
 
 
 export class NodeSquare {
-  constructor(value, app_component, canvas, color, x, y) {
+  constructor(label, value, app_component, canvas, color, x, y) {
     this.id = crypto.randomUUID();
+    this.defaultLabel = label;
     this.defaultValue = value;
+    this.value = value;
     this.app_component = app_component;
     this.canvas = canvas;
     this.element = document.createElement("div");
     this.element.classList.add("node_square");
     this.element.style.background = color;
 
-    // value lives in its own span so changing it doesn't wipe out the ports
-    this.value = document.createElement("span");
-    this.value.classList.add("node_value");
-    this.value.innerText = value;
-    this.element.appendChild(this.value);
+    // label lives in its own span so changing it doesn't wipe out the ports
+    this.label = document.createElement("span");
+    this.label.classList.add("node_label");
+    this.label.innerText = label;
+    this.element.appendChild(this.label);
 
     canvas.element.appendChild(this.element);
     this.setPosition(x, y);
@@ -57,7 +59,11 @@ export class NodeSquare {
   }
 
   setValue(newValue) {
-    this.value.innerText = newValue;
+    this.value = newValue;
+  }
+
+  setLabel(newLabel) {
+    this.label.innerText = newLabel
   }
 
   changeValue() {}
@@ -66,11 +72,13 @@ export class NodeSquare {
 
   onConnect() {}
 
+  onClick() {}
+
   onDisconnect() {}
 
   // Value this node sends out of its output port; subclasses override
   getOutput() {
-    return this.value.innerText;
+    return this.value;
   }
 
   setPosition(x, y) {

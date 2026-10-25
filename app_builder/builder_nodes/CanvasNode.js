@@ -30,10 +30,10 @@ export class NodeCanvas {
     }
 
 
-  addSquare(NodeType, app_component, label, color) {
+  addSquare(NodeType, app_component, label, value, color) {
     // Stagger new squares so they don't stack exactly on top of each other
     const offset = (this.squares.length % 10) * 20;
-    const square = new NodeType(label, app_component, this, color, 40 + offset, 40 + offset);
+    const square = new NodeType(label, value, app_component, this, color, 40 + offset, 40 + offset);
     this.squares.push(square);
     return square;
   }

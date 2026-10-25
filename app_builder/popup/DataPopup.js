@@ -2,16 +2,21 @@ import { Popup } from "./Popup.js";
 
 // Popup with a single text area
 export class DataPopup extends Popup {
-  constructor(dataFunction, on_save){
-    super("Enter Function", dataFunction, on_save)
+  constructor(label, dataFunction, on_save){
+    super("Enter Function", { label, dataFunction }, on_save)
   }
 
-  buildContent(dataFunction) {
+  buildContent({ label, dataFunction }) {
+    this.labelInput = document.createElement("input");
+    this.labelInput.type = "text";
+    this.labelInput.placeholder = "Label";
+    this.labelInput.value = label;
+
     this.input = document.createElement("textarea");
     this.input.rows = 30;                  
     this.input.cols = 80;                
     this.input.placeholder = 'Type your JavaScript function here...';
-    this.input.innerText = dataFunction ? dataFunction : "";
+    this.input.value = dataFunction ? String(dataFunction) : "";
 
     this.testResult = document.createElement("span")
     this.testResult.innerText = "";
@@ -31,7 +36,7 @@ export class DataPopup extends Popup {
     buttons.append(this.testParams, this.testBtn)
     const content = document.createElement("div");
     content.classList.add("popup_content");
-    content.append(this.input, this.testResult, buttons);
+    content.append(this.labelInput, this.input, this.testResult, buttons);
     return content;
   }
 
@@ -73,11 +78,8 @@ export class DataPopup extends Popup {
       this.testResult.innerText = String(err.message);
       return;
     }
-    // Label shows the result with the current test parameters, or stays the same if that fails
-    let args = [];
-    try { args = this.parseParams(this.testParams.value.trim()); } catch {}
-    const result = this.testFunc(this.input.value.trim(), ...args);
-    const newLabel = result.success ? String(result.output) : this.value;
+    // Keep the old label if the field was left empty
+    const newLabel = this.labelInput.value.trim() || this.value.label;
 
     this.on_save(newLabel, newFunction);
     this.close();
