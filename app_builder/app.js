@@ -1,17 +1,17 @@
 import { ButtonInput } from "../app_components/input_component/ButtonInput.js";
 import { DataFunction } from "../app_components/DataFunction.js";
 import { DisplayComponent } from "../app_components/DisplayComponent.js";
-import { NodeCanvas } from "./builder_nodes/CanvasNode.js";
+import { NodeCanvas } from "./builder_nodes/NodeCanvas.js";
 import { InputButtonNode } from "./builder_nodes/InputButtonNode.js";
 import { DataNode } from "./builder_nodes/DataNode.js";
 import { DisplayNode } from "./builder_nodes/DisplayNode.js";
-import { Canvas } from "../app_components/Canvas.js";
+import { AppCanvas } from "../app_components/AppCanvas.js";
 
 
 // --- Wiring them together ---
 const application = document.getElementById("application");
 const node_canvas = new NodeCanvas(application, "3 / 11", "1 / 11");
-const toolbar_canvas = new Canvas(application, "1 / 3", "1 / 11");
+const toolbar_canvas = new AppCanvas(application, "1 / 3", "1 / 11");
 
 const toolbar_options = [
   { NodeType: InputButtonNode, AppComponent: ButtonInput, label: "Input Button", value: "", color: "#4a3ce7", grid_row: 0 },
