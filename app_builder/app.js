@@ -15,7 +15,7 @@ const toolbar_canvas = new AppCanvas(application, "1 / 3", "1 / 11");
 
 const toolbar_options = [
   { NodeType: InputButtonNode, AppComponent: ButtonInput, label: "Input Button", value: "", color: "#4a3ce7", grid_row: 0 },
-  { NodeType: DataNode, AppComponent: DataFunction, label: "Data", value: null, color: "#2ecc71", grid_row: 1 },
+  { NodeType: DataNode, AppComponent: DataFunction, label: "Data", value: "", color: "#2ecc71", grid_row: 1 },
   { NodeType: DisplayNode, AppComponent:DisplayComponent, label: "Display", value: "", color: "#db3434", grid_row: 2 },
 ];
 
@@ -26,3 +26,6 @@ toolbar_options.forEach(({ NodeType, AppComponent, label, value, color, grid_row
   const button = new ButtonInput(toolbar_canvas, label, value, 0, buttonHeight*grid_row, "100%", buttonHeight);
   button.element.addEventListener("click", () => node_canvas.addSquare(NodeType, AppComponent, label, value, color));
 });
+
+const buildButton = new ButtonInput(toolbar_canvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
+buildButton.element.addEventListener("click", () => {console.log("build app")}) // add build function here
