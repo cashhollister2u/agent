@@ -1,4 +1,4 @@
-import { DataComponent } from "../../app_components/DataComponent.js";
+import { DataFunction } from "../../app_components/DataFunction.js";
 import { DisplayComponent } from "../../app_components/DisplayComponent.js";
 import { ButtonInput } from "../../app_components/input_component/ButtonInput.js";
 
@@ -11,7 +11,7 @@ function getCurrentTime() {
 }
 
 // --- Wiring them together ---
-const data_component = new DataComponent(getCurrentTime);
+const data_component = new DataFunction(getCurrentTime);
 const display_component = new DisplayComponent(document.getElementById("application"), data_component, "4 / 8", "4 / 8");
 
 const display_component2 = new DisplayComponent(document.getElementById("application"), data_component, "1 / 2", "1 / 2");

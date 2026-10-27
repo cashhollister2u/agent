@@ -1,4 +1,4 @@
-export class DataComponent {
+export class DataFunction {
   // Updates subscribers every second by default
   constructor(func, inputs=[]) {
     this.inputs = inputs

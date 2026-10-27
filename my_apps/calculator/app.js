@@ -1,12 +1,12 @@
-import { DataComponent } from "../../app_components/DataComponent.js";
-import { DisplayComponent } from "../../app_components/DisplayComponent.js";
-import { ButtonInput } from "../../app_components/input_component/ButtonInput.js";
+import { DataFunction } from "../../AppComponents/DataFunction.js";
+import { DisplayComponent } from "../../AppComponents/DisplayComponent.js";
+import { ButtonInput } from "../../AppComponents/input_component/ButtonInput.js";
 
 
 function test() {
     return "test"
 }
-const data_component = new DataComponent(test);
+const data_component = new DataFunction(test);
 
 
 const button_input_1 = new ButtonInput(document.getElementById("application"), "1", "1/1", "4/4" )
