@@ -9,6 +9,8 @@ body {
   color: #ddd;
   border: 1px solid #444;
   border-radius: 4px;
+  width: 100%;
+  height: 100%;
 }
 
 .button_input:hover {
@@ -57,8 +59,6 @@ body {
 
 .node_square {
   position: absolute;
-  width: 90px;
-  height: 90px;
   border: 1px solid #000;
   border-radius: 4px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
@@ -107,6 +107,50 @@ body {
   border: 2px solid #aaa;
   border-radius: 50%;
   background: #111;
+}
+
+/* Invisible strips along each edge and corner for resizing */
+.resize_handle {
+  position: absolute;
+}
+
+.resize_handle.n,
+.resize_handle.s {
+  left: 8px;
+  right: 8px;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.resize_handle.e,
+.resize_handle.w {
+  top: 8px;
+  bottom: 8px;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.resize_handle.n { top: -4px; }
+.resize_handle.s { bottom: -4px; }
+.resize_handle.e { right: -4px; }
+.resize_handle.w { left: -4px; }
+
+.resize_handle.ne,
+.resize_handle.nw,
+.resize_handle.se,
+.resize_handle.sw {
+  width: 12px;
+  height: 12px;
+}
+
+.resize_handle.ne { top: -6px; right: -6px; cursor: nesw-resize; }
+.resize_handle.sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.resize_handle.nw { top: -6px; left: -6px; cursor: nwse-resize; }
+.resize_handle.se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+
+/* Ports stay clickable where they overlap the left/right resize strips */
+.node_port {
+  z-index: 1;
 }
 
 .node_port.input {
