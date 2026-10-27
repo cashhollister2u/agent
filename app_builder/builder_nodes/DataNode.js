@@ -3,8 +3,8 @@ import { DisplayNode } from "./DisplayNode.js";
 import { DataPopup } from "../popup/DataPopup.js";
 
 export class DataNode extends NodeSquare {
-  constructor(label, value, app_component, canvas, color, x, y) {
-    super(label, value, app_component, canvas, color, x, y)
+  constructor(label, value, AppComponent, canvas, color, x, y) {
+    super(label, value, AppComponent, canvas, color, x, y)
     this.addInputPort();
     this.addOutputPort();
     this.args = []; // [{ fromId, value }] in the order they arrived

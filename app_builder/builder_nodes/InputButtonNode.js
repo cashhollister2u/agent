@@ -5,8 +5,8 @@ import { DisplayNode } from "./DisplayNode.js";
 
 
 export class InputButtonNode extends NodeSquare {
-  constructor(label, value, app_component, canvas, color, x, y) {
-    super(label, value, app_component, canvas, color, x, y)
+  constructor(label, value, AppComponent, canvas, color, x, y) {
+    super(label, value, AppComponent, canvas, color, x, y)
     this.addOutputPort();
   }
 
