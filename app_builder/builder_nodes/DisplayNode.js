@@ -1,7 +1,7 @@
-import { NodeSquare } from "./NodeSquare.js";
+import { BuilderNode } from "./BuilderNode.js";
 
 
-export class DisplayNode extends NodeSquare {
+export class DisplayNode extends BuilderNode {
   constructor(label, value, AppComponent, canvas, color, x, y) {
     super(label, value, AppComponent, canvas, color, x, y)
     this.addInputPort();

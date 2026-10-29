@@ -1,15 +1,15 @@
-// A colored, draggable square; subclasses add an input port (left) and/or output port (right)
+// A colored, draggable node; subclasses add an input port (left) and/or output port (right)
 
 import { ContextMenu } from "../popup/ContextMenu.js";
 
-const SQUARE_SIZE = 90; // starting width/height of a new square
-const MIN_SIZE = 50; // smallest a square can be resized to
+const NODE_SIZE = 90; // starting width/height of a new node
+const MIN_SIZE = 50; // smallest a node can be resized to
 
 // Edges and corners that can be dragged to resize; n/s/e/w = top/bottom/right/left
 const RESIZE_HANDLES = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 
 
-export class NodeSquare {
+export class BuilderNode {
   constructor(label, value, AppComponent, canvas, color, x, y) {
     this.id = crypto.randomUUID();
     this.defaultLabel = label;
@@ -18,7 +18,7 @@ export class NodeSquare {
     this.AppComponent = AppComponent;
     this.canvas = canvas;
     this.element = document.createElement("div");
-    this.element.classList.add("node_square");
+    this.element.classList.add("builder_node");
     this.element.style.background = color;
 
     // label lives in its own span so changing it doesn't wipe out the ports
@@ -36,11 +36,11 @@ export class NodeSquare {
     });
 
     canvas.element.appendChild(this.element);
-    this.setSize(SQUARE_SIZE, SQUARE_SIZE);
+    this.setSize(NODE_SIZE, NODE_SIZE);
     this.setPosition(x, y);
 
     this.element.addEventListener("pointerdown", (e) => this.startDrag(e));
-    // Right-click opens a menu to change the value or delete the square
+    // Right-click opens a menu to change the value or delete the node
     this.element.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       this.openContextMenu(e.clientX, e.clientY);
@@ -50,10 +50,10 @@ export class NodeSquare {
   openContextMenu(client_x, client_y) {
     const items = [];
     // Only offer "Change value" on nodes that have an editor (they override changeValue)
-    if (this.changeValue !== NodeSquare.prototype.changeValue) {
+    if (this.changeValue !== BuilderNode.prototype.changeValue) {
       items.push({ label: "Change value", action: () => this.changeValue() });
     }
-    items.push({ label: "Delete", action: () => this.canvas.removeSquare(this) });
+    items.push({ label: "Delete", action: () => this.canvas.removeNode(this) });
     new ContextMenu(client_x, client_y, items);
   }
 
@@ -102,7 +102,7 @@ export class NodeSquare {
   }
 
   setPosition(x, y) {
-    // Keep the square inside the canvas
+    // Keep the node inside the canvas
     const max_x = this.canvas.element.clientWidth - this.width;
     const max_y = this.canvas.element.clientHeight - this.height;
     this.x = Math.min(Math.max(0, x), Math.max(0, max_x));
@@ -144,7 +144,7 @@ export class NodeSquare {
   startResize(e, dir) {
     if (e.button !== 0) return;
     e.preventDefault();
-    e.stopPropagation(); // don't also start moving the square
+    e.stopPropagation(); // don't also start moving the node
     const start = this.canvas.toCanvas(e.clientX, e.clientY);
     const { x: x0, y: y0, width: w0, height: h0 } = this;
     const canvas_w = this.canvas.element.clientWidth;
@@ -207,9 +207,9 @@ export class NodeSquare {
     };
     const up = () => {
       path.remove();
-      const target_square = hovered && canvas.squareForInput(hovered);
+      const targetNode = hovered && canvas.nodeForInput(hovered);
       setHovered(null);
-      if (target_square) canvas.connect(this, target_square);
+      if (targetNode) canvas.connect(this, targetNode);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
     };

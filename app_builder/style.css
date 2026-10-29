@@ -57,7 +57,7 @@ body {
   stroke: #e74c3c;
 }
 
-.node_square {
+.builder_node {
   position: absolute;
   border: 1px solid #000;
   border-radius: 4px;
@@ -73,7 +73,7 @@ body {
 }
 
 /* Label on top, Data node results underneath */
-.node_square {
+.builder_node {
   flex-direction: column;
 }
 
@@ -94,7 +94,7 @@ body {
   width: 100%;
 }
 
-.node_square.dragging {
+.builder_node.dragging {
   cursor: grabbing;
 }
 
@@ -166,7 +166,7 @@ body {
   background: #ddd;
 }
 
-/* Let clicks on the value fall through to the square so dragging still works */
+/* Let clicks on the value fall through to the node so dragging still works */
 .node_label {
   pointer-events: none;
   padding: 0 6px;

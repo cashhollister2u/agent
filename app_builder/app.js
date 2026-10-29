@@ -10,7 +10,7 @@ import { AppCanvas } from "../app_components/AppCanvas.js";
 
 // --- Wiring them together ---
 const application = document.getElementById("application");
-const node_canvas = new NodeCanvas(application, "3 / 11", "1 / 11");
+const nodeCanvas = new NodeCanvas(application, "3 / 11", "1 / 11");
 const toolbar_canvas = new AppCanvas(application, "1 / 3", "1 / 11");
 
 const toolbar_options = [
@@ -24,8 +24,16 @@ const buttonHeight = 100;
 // Toolbar runs down the left two columns; canvas fills the rest
 toolbar_options.forEach(({ NodeType, AppComponent, label, value, color, grid_row }) => {
   const button = new ButtonInput(toolbar_canvas, label, value, 0, buttonHeight*grid_row, "100%", buttonHeight);
-  button.element.addEventListener("click", () => node_canvas.addSquare(NodeType, AppComponent, label, value, color));
+  button.element.addEventListener("click", () => nodeCanvas.addNode(NodeType, AppComponent, label, value, color));
 });
 
+
+// function(nodeCanvas) {
+//   const nodes = nodeCanvas.getNodes();
+//   nodes.forEach((node) => {
+//     const AppComponent = node.
+//     const connections = nodeCanvas.inputsOf(node)
+//   })
+// }
 const buildButton = new ButtonInput(toolbar_canvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
 buildButton.element.addEventListener("click", () => {console.log("build app")}) // add build function here

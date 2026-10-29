@@ -1,6 +1,6 @@
 import { DisplayNode } from "./DisplayNode.js";
 
-// Canvas that holds draggable squares and the lines connecting them
+// Canvas that holds draggable nodes and the lines connecting them
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -15,27 +15,29 @@ export class NodeCanvas {
     this.element.appendChild(this.svg);
     parent.appendChild(this.element);
 
-    this.squares = [];
+    this.nodes = [];
     this.connections = []; // { from, to, path }
   }
 
-    // Nodes feeding into this node's input port
-    inputsOf(square) {
-      return this.connections.filter((c) => c.to === square).map((c) => c.from);
-    }
+  getNodes() { return this.nodes;}
 
-    // Nodes this node's output port feeds into
-    outputsOf(square) {
-      return this.connections.filter((c) => c.from === square).map((c) => c.to);
-    }
+  // Nodes feeding into this node's input port
+  inputsOf(node) {
+    return this.connections.filter((c) => c.to === node).map((c) => c.from);
+  }
+
+  // Nodes this node's output port feeds into
+  outputsOf(node) {
+    return this.connections.filter((c) => c.from === node).map((c) => c.to);
+  }
 
 
-  addSquare(NodeType, AppComponent, label, value, color) {
-    // Stagger new squares so they don't stack exactly on top of each other
-    const offset = (this.squares.length % 10) * 20;
-    const square = new NodeType(label, value, AppComponent, this, color, 40 + offset, 40 + offset);
-    this.squares.push(square);
-    return square;
+  addNode(NodeType, AppComponent, label, value, color) {
+    // Stagger new nodes so they don't stack exactly on top of each other
+    const offset = (this.nodes.length % 10) * 20;
+    const newNode = new NodeType(label, value, AppComponent, this, color, 40 + offset, 40 + offset);
+    this.nodes.push(newNode);
+    return newNode;
   }
 
   // Center of a port element in canvas coordinates
@@ -93,13 +95,13 @@ export class NodeCanvas {
     connection.to.onDisconnect(connection.from, "input");
   }
 
-  // Removes a square and every line attached to it
-  removeSquare(square) {
+  // Removes a node and every line attached to it
+  removeNode(node) {
     this.connections
-      .filter((c) => c.from === square || c.to === square)
+      .filter((c) => c.from === node || c.to === node)
       .forEach((c) => this.removeConnection(c));
-    square.element.remove();
-    this.squares = this.squares.filter((s) => s !== square);
+    node.element.remove();
+    this.nodes = this.nodes.filter((s) => s !== node);
   }
 
   updateConnection(connection) {
@@ -110,13 +112,13 @@ export class NodeCanvas {
     );
   }
 
-  updateConnectionsFor(square) {
+  updateConnectionsFor(node) {
     this.connections
-      .filter((c) => c.from === square || c.to === square)
+      .filter((c) => c.from === node || c.to === node)
       .forEach((c) => this.updateConnection(c));
   }
 
-  squareForInput(element) {
-    return this.squares.find((s) => s.input === element);
+  nodeForInput(element) {
+    return this.nodes.find((s) => s.input === element);
   }
 }
