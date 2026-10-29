@@ -6,6 +6,7 @@ import { InputButtonNode } from "./builder_nodes/InputButtonNode.js";
 import { DataNode } from "./builder_nodes/DataNode.js";
 import { DisplayNode } from "./builder_nodes/DisplayNode.js";
 import { AppCanvas } from "../app_components/AppCanvas.js";
+import { IntervalNode } from "./builder_nodes/IntervalNode.js";
 
 
 // --- Wiring them together ---
@@ -15,8 +16,9 @@ const toolbar_canvas = new AppCanvas(application, "1 / 3", "1 / 11");
 
 const toolbar_options = [
   { NodeType: InputButtonNode, AppComponent: ButtonInput, label: "Input Button", value: "", color: "#4a3ce7", grid_row: 0 },
-  { NodeType: DataNode, AppComponent: DataFunction, label: "Data", value: "", color: "#2ecc71", grid_row: 1 },
-  { NodeType: DisplayNode, AppComponent:DisplayComponent, label: "Display", value: "", color: "#db3434", grid_row: 2 },
+  { NodeType: IntervalNode, AppComponent: null, label: "Set Interval", value: "", color: "#e7e73c", grid_row: 1 },
+  { NodeType: DataNode, AppComponent: DataFunction, label: "Data", value: "", color: "#2ecc71", grid_row: 2 },
+  { NodeType: DisplayNode, AppComponent:DisplayComponent, label: "Display", value: "", color: "#db3434", grid_row: 3 },
 ];
 
 const buttonHeight = 100;

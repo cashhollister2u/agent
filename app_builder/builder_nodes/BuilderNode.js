@@ -53,7 +53,10 @@ export class BuilderNode {
     if (this.changeValue !== BuilderNode.prototype.changeValue) {
       items.push({ label: "Change value", action: () => this.changeValue() });
     }
-    items.push({ label: "Delete", action: () => this.canvas.removeNode(this) });
+    items.push({ label: "Delete", action: () => {
+      this.onDelete();
+      this.canvas.removeNode(this);
+    }});
     new ContextMenu(client_x, client_y, items);
   }
 
@@ -88,6 +91,8 @@ export class BuilderNode {
   onClick() {}
 
   onDisconnect() {}
+
+  onDelete() {}
 
   // Value this node sends out of its output port; subclasses override
   getOutput() {
