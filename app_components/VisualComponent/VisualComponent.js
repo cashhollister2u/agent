@@ -5,7 +5,7 @@ const toCss = (size) => (typeof size === "number" ? `${size}px` : size);
 
 export class VisualComponent extends AppComponent {
     constructor(canvas, label, value, x, y, width, height) {
-      super();
+      super(canvas, label, value, x, y, width, height);
       this.canvas = canvas;
       this.x = x;
       this.y = y;

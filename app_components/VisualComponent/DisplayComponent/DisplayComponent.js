@@ -8,18 +8,10 @@ export class DisplayComponent extends VisualComponent {
     super(canvas, label, value, x, y, width, height);
     this.display = document.createElement("div");
     this.display.classList.add("display_component");
-
-    this.data_component = data_component;
-    this.unsubscribe = data_component.subscribe((data_string) => this.render(data_string));
-    data_component.start();
   }
 
-  render( data_string ) {
-    this.display.textContent = data_string;
-  }
-
-  destroy() {
-    this.unsubscribe();
-    this.display.remove();
+  onConnect() {
+    this.setValue(other.getOutput());
+    this.setLabel(String(this.value));
   }
 }

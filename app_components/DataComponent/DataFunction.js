@@ -1,4 +1,4 @@
-import { AppComponent } from "../AppComponent"
+import { AppComponent } from "../AppComponent.js";
 
 export class DataFunction extends AppComponent{
   // Updates subscribers every second by default
