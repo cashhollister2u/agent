@@ -1,6 +1,8 @@
 // A colored, draggable node; subclasses add an input port (left) and/or output port (right)
 
+import { AppComponent } from "../../app_components/AppComponent.js";
 import { ContextMenu } from "../popup/ContextMenu.js";
+import { NodeCanvas } from "./NodeCanvas.js";
 
 const NODE_SIZE = 90; // starting width/height of a new node
 const MIN_SIZE = 50; // smallest a node can be resized to
@@ -10,12 +12,27 @@ const RESIZE_HANDLES = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 
 
 export class BuilderNode {
-  constructor(label, value, AppComponent, canvas, color, x, y) {
+  id: ReturnType<typeof crypto.randomUUID>;
+  defaultLabel:string;
+  defaultValue:string;
+  label: HTMLElement;
+  value: string;
+  Component: typeof AppComponent;
+  canvas: NodeCanvas;
+  element: HTMLElement;
+  input:HTMLElement;
+  output:HTMLElement;
+  width:number;
+  height:number;
+  x:number;
+  y:number;
+
+  constructor(label:string, value:string, Component:typeof AppComponent, canvas:NodeCanvas, color:string, x:number, y:number) {
     this.id = crypto.randomUUID();
     this.defaultLabel = label;
     this.defaultValue = value;
     this.value = value;
-    this.AppComponent = AppComponent;
+    this.Component = Component;
     this.canvas = canvas;
     this.element = document.createElement("div");
     this.element.classList.add("builder_node");
@@ -26,6 +43,18 @@ export class BuilderNode {
     this.label.classList.add("node_label");
     this.label.innerText = label;
     this.element.appendChild(this.label);
+
+    // Init divs for input and output ports
+    this.input = document.createElement("div");
+    this.output = document.createElement("div");
+
+    //Node sizes
+    this.width = NODE_SIZE;
+    this.height = NODE_SIZE;
+
+    //Node position
+    this.x = 0;
+    this.y = 0;
 
     // Added before the ports so the ports sit on top where they overlap an edge
     RESIZE_HANDLES.forEach((dir) => {
@@ -47,7 +76,7 @@ export class BuilderNode {
     });
   }
 
-  openContextMenu(client_x, client_y) {
+  openContextMenu(client_x:number, client_y:number) {
     const items = [];
     // Only offer "Change value" on nodes that have an editor (they override changeValue)
     if (this.changeValue !== BuilderNode.prototype.changeValue) {
@@ -62,23 +91,21 @@ export class BuilderNode {
 
   // Subclasses call these to choose which connection points they have
   addInputPort() {
-    this.input = document.createElement("div");
     this.input.classList.add("node_port", "input");
     this.element.append(this.input);
   }
 
   addOutputPort() {
-    this.output = document.createElement("div");
     this.output.classList.add("node_port", "output");
     this.element.append(this.output);
     this.output.addEventListener("pointerdown", (e) => this.startConnection(e));
   }
 
-  setValue(newValue) {
+  setValue(newValue:string) {
     this.value = newValue;
   }
 
-  setLabel(newLabel) {
+  setLabel(newLabel:string) {
     this.label.innerText = newLabel
   }
 
@@ -86,11 +113,11 @@ export class BuilderNode {
 
   updateConnections() {}
 
-  onConnect() {}
+  onConnect(other:BuilderNode, port:string) {}
 
   onClick() {}
 
-  onDisconnect() {}
+  onDisconnect(other:BuilderNode, port:string) {}
 
   onDelete() {}
 
@@ -99,14 +126,14 @@ export class BuilderNode {
     return this.value;
   }
 
-  setSize(width, height) {
+  setSize(width:number, height:number) {
     this.width = width;
     this.height = height;
     this.element.style.width = `${width}px`;
     this.element.style.height = `${height}px`;
   }
 
-  setPosition(x, y) {
+  setPosition(x:number, y:number) {
     // Keep the node inside the canvas
     const max_x = this.canvas.element.clientWidth - this.width;
     const max_y = this.canvas.element.clientHeight - this.height;
@@ -116,7 +143,7 @@ export class BuilderNode {
     this.element.style.top = `${this.y}px`;
   }
 
-  startDrag(e) {
+  startDrag(e: PointerEvent) {
     if (e.button !== 0) return; // left button only; right-click opens the menu
     if (e.target !== this.element) return; // ports handle their own pointer events
     e.preventDefault();
@@ -127,7 +154,7 @@ export class BuilderNode {
     this.element.classList.add("dragging");
     this.canvas.element.appendChild(this.element); // bring to front
 
-    const move = (ev) => {
+    const move = (ev: PointerEvent) => {
       const p = this.canvas.toCanvas(ev.clientX, ev.clientY);
       // Ignore tiny jitter so a click isn't mistaken for a drag
       if (!moved && Math.hypot(p.x - start.x, p.y - start.y) < 3) return;
@@ -146,7 +173,7 @@ export class BuilderNode {
   }
 
   // dir says which edge/corner is being dragged, e.g. "e" (right edge) or "nw" (top-left corner)
-  startResize(e, dir) {
+  startResize(e: PointerEvent, dir: string) {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation(); // don't also start moving the node
@@ -154,10 +181,10 @@ export class BuilderNode {
     const { x: x0, y: y0, width: w0, height: h0 } = this;
     const canvas_w = this.canvas.element.clientWidth;
     const canvas_h = this.canvas.element.clientHeight;
-    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+    const clamp = (v:number, lo:number, hi:number) => Math.min(Math.max(v, lo), hi);
     this.element.classList.add("resizing");
 
-    const move = (ev) => {
+    const move = (ev:PointerEvent) => {
       const p = this.canvas.toCanvas(ev.clientX, ev.clientY);
       const dx = p.x - start.x;
       const dy = p.y - start.y;
@@ -189,22 +216,22 @@ export class BuilderNode {
     window.addEventListener("pointerup", up);
   }
 
-  startConnection(e) {
+  startConnection(e:PointerEvent) {
     e.preventDefault();
     e.stopPropagation();
     const canvas = this.canvas;
     const start = canvas.portCenter(this.output);
     const path = canvas.createPath();
-    let hovered = null;
+    let hovered: Element | null = null;
 
-    const setHovered = (input) => {
+    const setHovered = (input:Element | null) => {
       if (hovered === input) return;
       hovered?.classList.remove("hover");
       hovered = input;
       hovered?.classList.add("hover");
     };
 
-    const move = (ev) => {
+    const move = (ev: PointerEvent) => {
       canvas.setPath(path, start, canvas.toCanvas(ev.clientX, ev.clientY));
       const target = document.elementFromPoint(ev.clientX, ev.clientY);
       const over_input = target?.classList.contains("input") && target !== this.input;
@@ -212,6 +239,7 @@ export class BuilderNode {
     };
     const up = () => {
       path.remove();
+      if (!hovered) { return; }
       const targetNode = hovered && canvas.nodeForInput(hovered);
       setHovered(null);
       if (targetNode) canvas.connect(this, targetNode);

@@ -1,4 +1,6 @@
-export class DataFunction {
+import { AppComponent } from "../AppComponent"
+
+export class DataFunction extends AppComponent{
   // Updates subscribers every second by default
   constructor(func, inputs=[]) {
     this.inputs = inputs

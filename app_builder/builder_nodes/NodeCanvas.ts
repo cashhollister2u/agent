@@ -1,11 +1,26 @@
+import { AppComponent } from "../../app_components/AppComponent.js";
+import { BuilderNode } from "./BuilderNode.js";
 import { DisplayNode } from "./DisplayNode.js";
 
 // Canvas that holds draggable nodes and the lines connecting them
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+export interface NodeConnection {
+  from: BuilderNode;
+  to: BuilderNode;
+  path: SVGPathElement;
+}
+
+export type Point = { x: number; y: number };
+
 export class NodeCanvas {
-  constructor(parent, grid_column = "3 / 11", grid_row = "1 / 11") {
+  element: HTMLDivElement;
+  svg: SVGSVGElement;
+  nodes: BuilderNode[];
+  connections: NodeConnection[];
+
+  constructor(parent:HTMLElement, grid_column:string = "3 / 11", grid_row:string = "1 / 11") {
     this.element = document.createElement("div");
     this.element.classList.add("node_canvas");
     this.element.style.gridColumn = grid_column;
@@ -21,27 +36,29 @@ export class NodeCanvas {
 
   getNodes() { return this.nodes;}
 
+  getConnections() { return this.connections; }
+
   // Nodes feeding into this node's input port
-  inputsOf(node) {
+  inputsOf(node:BuilderNode) {
     return this.connections.filter((c) => c.to === node).map((c) => c.from);
   }
 
   // Nodes this node's output port feeds into
-  outputsOf(node) {
+  outputsOf(node:BuilderNode) {
     return this.connections.filter((c) => c.from === node).map((c) => c.to);
   }
 
 
-  addNode(NodeType, AppComponent, label, value, color) {
+  addNode(NodeType:typeof BuilderNode, Component:typeof AppComponent, label:string, value:string, color:string) {
     // Stagger new nodes so they don't stack exactly on top of each other
     const offset = (this.nodes.length % 10) * 20;
-    const newNode = new NodeType(label, value, AppComponent, this, color, 40 + offset, 40 + offset);
+    const newNode = new NodeType(label, value, Component, this, color, 40 + offset, 40 + offset);
     this.nodes.push(newNode);
     return newNode;
   }
 
   // Center of a port element in canvas coordinates
-  portCenter(port) {
+  portCenter(port:HTMLElement) {
     const canvas_rect = this.element.getBoundingClientRect();
     const port_rect = port.getBoundingClientRect();
     return {
@@ -51,7 +68,7 @@ export class NodeCanvas {
   }
 
   // Client (mouse) coordinates -> canvas coordinates
-  toCanvas(client_x, client_y) {
+  toCanvas(client_x:number, client_y:number) {
     const rect = this.element.getBoundingClientRect();
     return { x: client_x - rect.left, y: client_y - rect.top };
   }
@@ -62,12 +79,12 @@ export class NodeCanvas {
     return path;
   }
 
-  setPath(path, a, b) {
+  setPath(path:SVGPathElement, a:Point, b:Point) {
     const dx = Math.max(40, Math.abs(b.x - a.x) / 2);
     path.setAttribute("d", `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`);
   }
 
-  connect(from, to) {
+  connect(from:BuilderNode, to:BuilderNode) {
     if (from === to) return;
 
     // Display nodes only allow for 1 input connection 
@@ -87,7 +104,7 @@ export class NodeCanvas {
     to.onConnect(from, "input");
   }
 
-  removeConnection(connection) {
+  removeConnection(connection:NodeConnection) {
     connection.path.remove();
     this.connections = this.connections.filter((c) => c !== connection);
     
@@ -96,7 +113,7 @@ export class NodeCanvas {
   }
 
   // Removes a node and every line attached to it
-  removeNode(node) {
+  removeNode(node:BuilderNode) {
     this.connections
       .filter((c) => c.from === node || c.to === node)
       .forEach((c) => this.removeConnection(c));
@@ -104,7 +121,7 @@ export class NodeCanvas {
     this.nodes = this.nodes.filter((s) => s !== node);
   }
 
-  updateConnection(connection) {
+  updateConnection(connection:NodeConnection) {
     this.setPath(
       connection.path,
       this.portCenter(connection.from.output),
@@ -112,13 +129,13 @@ export class NodeCanvas {
     );
   }
 
-  updateConnectionsFor(node) {
+  updateConnectionsFor(node:BuilderNode) {
     this.connections
       .filter((c) => c.from === node || c.to === node)
       .forEach((c) => this.updateConnection(c));
   }
 
-  nodeForInput(element) {
+  nodeForInput(element:Element) {
     return this.nodes.find((s) => s.input === element);
   }
 }

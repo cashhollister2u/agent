@@ -1,7 +1,7 @@
-import { AppComponent } from "../AppComponent.js";
+import { VisualComponent } from "../VisualComponent.js";
 
 // Creates a button in its own element inside parent and calls on_click when pressed
-export class ButtonInput extends AppComponent {
+export class ButtonInput extends VisualComponent {
   constructor(canvas, label, value, x, y, width, height) {
     super(canvas, label, value, x, y, width, height);
     this.button = document.createElement("button");
