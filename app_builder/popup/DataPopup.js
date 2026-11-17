@@ -1,6 +1,7 @@
 import { Popup } from "./Popup.js";
 
-// Popup with a single text area
+// Popup for editing a data node's Python function.
+// The code is kept as a string and run by the Python backend (backend/server.py).
 export class DataPopup extends Popup {
   constructor(label, dataFunction, on_save){
     super("Enter Function", { label, dataFunction }, on_save)
@@ -13,10 +14,17 @@ export class DataPopup extends Popup {
     this.labelInput.value = label;
 
     this.input = document.createElement("textarea");
-    this.input.rows = 30;                  
-    this.input.cols = 80;                
-    this.input.placeholder = 'Type your JavaScript function here...';
-    this.input.value = dataFunction ? String(dataFunction) : "";
+    this.input.rows = 30;
+    this.input.cols = 80;
+    this.input.spellcheck = false;
+    this.input.placeholder = 'def transform(args):\n    return sum(args)';
+    this.input.value = dataFunction || "";
+    // Tab inserts 4 spaces instead of leaving the textarea, since Python needs indentation
+    this.input.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      e.preventDefault();
+      this.input.setRangeText("    ", this.input.selectionStart, this.input.selectionEnd, "end");
+    });
 
     this.testResult = document.createElement("span")
     this.testResult.innerText = "";
@@ -24,7 +32,7 @@ export class DataPopup extends Popup {
     // Arguments for the test run only; not saved with the function
     this.testParams = document.createElement("input");
     this.testParams.type = "text";
-    this.testParams.placeholder = 'Test parameters, e.g. 2, "hi", [1, 2]';
+    this.testParams.placeholder = 'Test parameters (Python), e.g. 2, "hi", [1, 2]';
 
     this.testBtn = document.createElement("button");
     this.testBtn.innerText = "Test";
@@ -40,88 +48,44 @@ export class DataPopup extends Popup {
     return content;
   }
 
-  // Parses the parameters field and runs the function with them
-  runTest() {
-    let args;
+  // Sends the code and the typed parameters to Python and shows the result
+  async runTest() {
+    this.testResult.innerText = "Running...";
     try {
-      args = this.parseParams(this.testParams.value.trim());
+      const output = await window.backend.call("run_function", {
+        code: this.input.value,
+        args_text: this.testParams.value,
+      });
+      this.testResult.innerText = JSON.stringify(output);
     } catch (err) {
-      this.testResult.innerText = `Invalid parameters: ${err.message}`;
-      return;
+      this.testResult.innerText = cleanError(err);
     }
-    this.testFunc(this.input.value.trim(), ...args);
   }
 
-  // Turns 'a, b, c' into [a, b, c] using JavaScript syntax, so strings need quotes
-  parseParams(paramString) {
-    if (!paramString) return [];
-    return new Function(`return [${paramString}]`)();
-  }
-
-  // Turns the typed code into a real function; throws if it isn't one
-  parseFunction(funcString) {
-    // We use "return" so that the expression inside the string is evaluated and returned
-    const actualFunction = new Function(`return (${funcString})`)();
-    if (typeof actualFunction !== 'function') {
-        throw new TypeError('The provided string did not resolve to a valid function.');
-    }
-    return actualFunction;
-  }
-
-  // Save button: hands the parsed function to the node instead of a single value
-  submit() {
-    let newFunction;
+  // Save button: checks the code compiles in Python, then hands the code string to the node
+  async submit() {
+    const code = this.input.value;
     try {
-      newFunction = this.parseFunction(this.input.value.trim());
+      await window.backend.call("check_function", { code });
     } catch (err) {
       // Keep the popup open so the user can fix the code
-      this.testResult.innerText = String(err.message);
+      this.testResult.innerText = cleanError(err);
       return;
     }
     // Keep the old label if the field was left empty
     const newLabel = this.labelInput.value.trim() || this.value.label;
 
-    this.on_save(newLabel, newFunction);
+    this.on_save(newLabel, code);
     this.close();
-  }
-
-  testFunc(funcString, ...args) {
-    try {
-        const actualFunction = this.parseFunction(funcString);
-
-        // Execute the function with any provided arguments and return the result
-        const output = actualFunction(...args);
-        
-        this.testResult.innerText = String(output)
-        
-        return {
-            success: true,
-            output: output,
-            error: null
-        };
-        
-    } catch (err) {
-        // Catch any compilation or runtime execution errors
-        this.testResult.innerText = String(err.message)
-        return {
-            success: false,
-            output: null,
-            error: err.message
-        };
-    }
-    };
-  
-  getValue() {
-    try { args = this.parseParams(this.testParams.value.trim()); } catch {}
-    const testResult = this.testFunc(this.input.value.trim(), ...args)
-    if (testResult.success) {
-        return testResult.output
-    }
-    return "Failed"
   }
 
   focus() {
     this.input.focus();
     this.input.select();
   }
+}
+
+// Electron wraps IPC errors as "Error invoking remote method 'backend': Error: ..."
+export function cleanError(err) {
+  return String(err.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
 }

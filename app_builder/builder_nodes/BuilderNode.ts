@@ -122,7 +122,7 @@ export class BuilderNode {
   onDelete() {}
 
   // Value this node sends out of its output port; subclasses override
-  getOutput() {
+  getOutput(): unknown {
     return this.value;
   }
 

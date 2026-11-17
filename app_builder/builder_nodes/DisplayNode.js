@@ -7,8 +7,13 @@ export class DisplayNode extends BuilderNode {
     this.addInputPort();
   }
 
-  onConnect(other, port) {
-    this.setValue(other.getOutput());
+  // Data nodes return a Promise (their function runs in Python); await works for plain values too
+  async onConnect(other, port) {
+    try {
+      this.setValue(await other.getOutput());
+    } catch (err) {
+      this.setValue(`Error: ${err.message}`);
+    }
     this.setLabel(String(this.value));
   }
 

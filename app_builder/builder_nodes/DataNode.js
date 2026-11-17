@@ -1,6 +1,6 @@
 import { BuilderNode } from "./BuilderNode.js";
 import { DisplayNode } from "./DisplayNode.js";
-import { DataPopup } from "../popup/DataPopup.js";
+import { DataPopup, cleanError } from "../popup/DataPopup.js";
 
 export class DataNode extends BuilderNode {
   constructor(label, value, AppComponent, canvas, color, x, y) {
@@ -13,7 +13,9 @@ export class DataNode extends BuilderNode {
     this.resultText = document.createElement("span");
     this.resultText.classList.add("node_result");
     this.element.appendChild(this.resultText);
-    this.setValue(function(args) { return args; })
+    this.runCount = 0; // lets run() ignore results that arrive after a newer run started
+    // Python source; the backend runs it with the inputs as one list
+    this.setValue("def passthrough(args):\n    return args\n")
   }
 
   changeValue() {
@@ -49,21 +51,24 @@ export class DataNode extends BuilderNode {
     this.args = []
   }
 
-  // Runs the saved function on the connected inputs; throws if it fails
-  getOutput() {
-    if (typeof this.value !== "function") throw new Error("No function saved");
-    console.log(this.getArgs())
-    return this.value(this.getArgs());
+  // Runs the saved Python function on the connected inputs; rejects if it fails
+  async getOutput() {
+    if (typeof this.value !== "string" || !this.value.trim()) throw new Error("No function saved");
+    return window.backend.call("run_function", { code: this.value, args: this.getArgs() });
   }
 
   // Re-runs the function and shows the result (or the error) on the node
-  run() {
+  async run() {
+    const thisRun = ++this.runCount;
+    let result;
     try {
-      this.result = this.getOutput();
+      result = await this.getOutput();
     } catch (err) {
-      this.result = `Error: ${err.message}`;
+      result = `Error: ${cleanError(err)}`;
     }
-    this.resultText.innerText = String(this.result);
+    if (thisRun !== this.runCount) return; // a newer run replaced this one
+    this.result = result;
+    this.resultText.innerText = typeof result === "string" ? result : JSON.stringify(result);
     this.updateConnections(this.result);
   }
 
