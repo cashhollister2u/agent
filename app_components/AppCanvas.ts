@@ -21,7 +21,9 @@ export class AppCanvas {
     this.components = [];
     this.connections = []
   }
-
+  
+  disconnect() { this.element.remove(); }
+  
   setComponents(components:AppComponent[]) {
     this.components = components;
   }
@@ -29,4 +31,8 @@ export class AppCanvas {
   setConnections(connections:ComponentConnection[]){
     this.connections = connections;
   }
+
+  inputsOf(c: AppComponent)  { return this.connections.filter((x) => x.to === c).map((x) => x.from); }
+  outputsOf(c: AppComponent) { return this.connections.filter((x) => x.from === c).map((x) => x.to); }
+
 }

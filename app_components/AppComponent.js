@@ -1,5 +1,6 @@
 export class AppComponent {
   constructor(canvas, label, value, x, y, width, height) { 
+    this.id = crypto.randomUUID();
     this.canvas = canvas;
     this.label = label;
     this.value = value;
@@ -9,5 +10,18 @@ export class AppComponent {
     this.height = height;
   }
   
-    onConnect(other, port) {}
+  updateConnections() {}
+
+  onConnect(other, port) {}
+
+  setLabel(newLabel) {
+    this.label.innerText = newLabel
+  }
+
+  setValue(newValue) {
+    this.value = newValue;
+  }
+
+  getOutput() { return this.value; }
+
 }

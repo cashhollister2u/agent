@@ -1,35 +1,58 @@
 import { AppComponent } from "../AppComponent.js";
+import { DisplayComponent } from "../VisualComponent/DisplayComponent/DisplayComponent.js";
+import { cleanError } from "../../app_builder/popup/DataPopup.js";
 
 export class DataFunction extends AppComponent{
   // Updates subscribers every second by default
-  constructor(func, inputs=[]) {
-    this.inputs = inputs
-    this.func = func
-    this.listeners = new Set()
-    this.intervalId = null
+  constructor(canvas, label, value, x, y, width, height, args=[]) {
+    super(canvas, label, value, x, y, width, height);
+    this.args = args;
+    this.runCount = 0;
+  }
+
+  getArgs() {
+    return this.args.map((arg) => arg.value).flat(Infinity);;
+  }
+
+  setArg(fromId, value) {
+    const existing = this.args.find((arg) => arg.fromId === fromId);
+    if (existing) existing.value = value;
+    else this.args.push({ fromId, value });
+  }
+
+  appendArg(fromId, value) {
+    this.args.push({ fromId, value });
+  }
+
+  async getOutput() {
+    if (typeof this.value !== "string" || !this.value.trim()) throw new Error("No function saved");
+    return window.backend.call("run_function", { code: this.value, args: this.getArgs() });
   }
   
-  data_function() {
-    return this.func(...this.inputs)
+  // Re-runs the function and shows the result (or the error) on the node
+  async run() {
+    const thisRun = ++this.runCount;
+    let result;
+    try {
+      result = await this.getOutput();
+    } catch (err) {
+      result = `Error: ${cleanError(err)}`;
+    }
+    if (thisRun !== this.runCount) return; // a newer run replaced this one
+    this.result = result;
+    this.updateConnections(this.result);
   }
 
-  // Let others listen for updates; returns an unsubscribe function
-  subscribe(callback) {
-    this.listeners.add(callback);
-    callback(this.data_function()); // send the current value immediately
-    return () => this.listeners.delete(callback);
-  }
-
-  start() {
-    if (this.intervalId) return;
-    this.intervalId = setInterval(() => {
-      const data_string = this.data_function();
-      this.listeners.forEach((cb) => cb(data_string));
-    }, 1000);
-  }
-
-  stop() {
-    clearInterval(this.intervalId);
-    this.intervalId = null;
-  }
+  updateConnections(output) {
+      const nodes = this.canvas.outputsOf(this);
+      nodes.forEach(node => {
+        if (node instanceof DataFunction) {
+          node.setArg(this.id, output)
+          node.run()
+        };
+        if (node instanceof DisplayComponent) {
+          node.setLabel(String(output))
+        }
+      });
+    }
 }

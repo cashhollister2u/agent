@@ -3,7 +3,6 @@ import { BuilderNode } from "./BuilderNode.js";
 import { DisplayNode } from "./DisplayNode.js";
 
 // Canvas that holds draggable nodes and the lines connecting them
-
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export interface NodeConnection {
@@ -33,6 +32,11 @@ export class NodeCanvas {
     this.nodes = [];
     this.connections = []; // { from, to, path }
   }
+
+  disconnect() { 
+    this.element.remove();
+    this.getNodes().forEach((node) => { node.stop() })
+   }
 
   getNodes() { return this.nodes;}
 

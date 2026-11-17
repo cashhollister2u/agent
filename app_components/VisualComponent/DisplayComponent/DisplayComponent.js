@@ -4,14 +4,19 @@ import { VisualComponent } from "../VisualComponent.js";
 // Displays the data_string from a DataFunction in its own div inside parent
 
 export class DisplayComponent extends VisualComponent {
-  constructor(canvas, label, value, x, y, width, height, data_component) {
+  constructor(canvas, label, value, x, y, width, height, args=[]) {
     super(canvas, label, value, x, y, width, height);
     this.display = document.createElement("div");
     this.display.classList.add("display_component");
+    this.element.appendChild(this.display)
   }
 
-  onConnect() {
-    this.setValue(other.getOutput());
+  async onConnect(other, port) {
+    try {
+      this.setValue(await other.getOutput());
+    } catch (err) {
+      this.setValue(`Error: ${err.message}`);
+    }
     this.setLabel(String(this.value));
   }
 }

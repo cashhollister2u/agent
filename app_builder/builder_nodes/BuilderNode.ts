@@ -109,6 +109,8 @@ export class BuilderNode {
     this.label.innerText = newLabel
   }
 
+  stop() {}
+  
   changeValue() {}
 
   updateConnections() {}

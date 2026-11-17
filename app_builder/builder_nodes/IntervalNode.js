@@ -4,17 +4,16 @@ import { DataNode } from "./DataNode.js";
 
 
 export class IntervalNode extends BuilderNode {
-  constructor(label, value, AppComponent, canvas, color, x, y) {
+  constructor(label, value, AppComponent, canvas, color, x, y, args=[]) {
     super(label, value, AppComponent, canvas, color, x, y)
     this.addOutputPort();
-    this.interval = value;
+    this.value = value;
     this.intervalId = null;
   }
 
   
   updateConnections() {
     const nodes = this.canvas.outputsOf(this);
-    console.log("running...")
     nodes.forEach(node => {
       if (node instanceof DataNode) {
         node.run()
@@ -25,7 +24,7 @@ export class IntervalNode extends BuilderNode {
 
   start() {
     if (this.intervalId) return;
-    this.intervalId = setInterval(() => this.updateConnections(), this.interval*1000);
+    this.intervalId = setInterval(() => this.updateConnections(), this.value*1000);
   }
 
   stop() {
@@ -35,7 +34,7 @@ export class IntervalNode extends BuilderNode {
 
   setinterval(newInterval) {
     if (!newInterval) return;
-    this.interval = newInterval;
+    this.setValue(newInterval);
     this.setLabel(newInterval)
     if (this.intervalId) {
       this.stop()
@@ -50,7 +49,7 @@ export class IntervalNode extends BuilderNode {
   onDelete() { this.stop() }
 
   changeValue() {
-    new IntervalPopup(this.interval, (newInterval) => {
+    new IntervalPopup(this.value, (newInterval) => {
       this.setinterval(newInterval);
     });
   }
