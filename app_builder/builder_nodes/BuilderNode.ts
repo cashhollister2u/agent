@@ -35,12 +35,13 @@ export class BuilderNode {
     this.Component = Component;
     this.canvas = canvas;
     this.element = document.createElement("div");
+    this.element.classList.add("visual_component");
     this.element.classList.add("builder_node");
     this.element.style.background = color;
 
     // label lives in its own span so changing it doesn't wipe out the ports
     this.label = document.createElement("span");
-    this.label.classList.add("node_label");
+    this.label.classList.add("label");
     this.label.innerText = label;
     this.element.appendChild(this.label);
 

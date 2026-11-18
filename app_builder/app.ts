@@ -10,7 +10,7 @@ import { IntervalNode } from "./builder_nodes/IntervalNode.js";
 import { BuilderNode } from "./builder_nodes/BuilderNode.js";
 import { AppComponent } from "../app_components/AppComponent.js";
 import { IntervalTrigger } from "../app_components/DataComponent/IntervalTrigger.js";
-
+import { openApp } from "../my_apps/openApp.js";
 
 // --- Wiring them together ---
 const appBuilder = document.getElementById("application");
@@ -19,7 +19,7 @@ const nodeCanvas = new NodeCanvas(appBuilder, "3 / 11", "1 / 11");
 const toolbarCanvas = new AppCanvas(appBuilder, "1 / 3", "1 / 11");
 
 // --- Built App --- 
-let buildCanvas: AppCanvas | null = null;
+let buildWindow: Window | null = null;
 
 const toolbar_options = [
   { NodeType: InputButtonNode, Component: ButtonInput, label: "Input Button", value: "", color: "#4a3ce7", grid_row: 0 },
@@ -37,9 +37,9 @@ toolbar_options.forEach(({ NodeType, Component, label, value, color, grid_row })
 });
 
 function build() {
-  // const application = document.getElementById("application");
-  if (!appBuilder) return;
-  const appCanvas = new AppCanvas(appBuilder, "1/11", "1/11")
+  const application = document.getElementById("application");
+  if (!application) return;
+  const appCanvas = new AppCanvas(application, "1/11", "1/11")
   
   const components:AppComponent[] = [];
   const nodeCompMap = new Map<BuilderNode, AppComponent>();
@@ -64,10 +64,9 @@ function build() {
   appCanvas.setComponents(components)
   appCanvas.setConnections(connections);
 
-  nodeCanvas.disconnect()
-  toolbarCanvas.disconnect()
+  if (buildWindow) buildWindow.close()
 
-  buildCanvas = appCanvas
+  buildWindow = openApp(appCanvas.element, "TODO: App name")
 }
 const buildButton = new ButtonInput(toolbarCanvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
 buildButton.element.addEventListener("click", () => { 

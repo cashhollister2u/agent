@@ -15,10 +15,10 @@ export class VisualComponent extends AppComponent {
       this.value = value;
 
       this.element = document.createElement("div");
-      this.element.classList.add("builder_node");
+      this.element.classList.add("visual_component");
 
       this.label = document.createElement("span");
-      this.label.classList.add("node_label");
+      this.label.classList.add("label");
       this.label.innerText = label;
       this.element.appendChild(this.label);
 

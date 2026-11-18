@@ -57,24 +57,28 @@ body {
   stroke: #e74c3c;
 }
 
-.builder_node {
+.visual_component {
   position: absolute;
   border: 1px solid #000;
   border-radius: 4px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-  cursor: grab;
-  user-select: none;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: black;
   font-weight: bold;
+  flex-direction: column;
+  color: white;
 }
 
-/* Label on top, Data node results underneath */
 .builder_node {
-  flex-direction: column;
+  cursor: grab;
+  user-select: none;
+  color: black;
+}
+
+.builder_node.dragging {
+  cursor: grabbing;
 }
 
 /* Data node's latest result, under its label */
@@ -92,10 +96,6 @@ body {
 /* Label field above the function editor */
 .popup_content > input {
   width: 100%;
-}
-
-.builder_node.dragging {
-  cursor: grabbing;
 }
 
 .node_port {
@@ -167,7 +167,7 @@ body {
 }
 
 /* Let clicks on the value fall through to the node so dragging still works */
-.node_label {
+.label {
   pointer-events: none;
   padding: 0 6px;
   overflow-wrap: anywhere;
