@@ -8,8 +8,11 @@
 }
 
 html, body {
-  font-family: 'Courier New', Courier, monospace;
+  background: #111;
+  color: #ddd;
   height: 100%;
+  font-family: monospace;
+  font-weight: bold;
 }
 
 /* 10x10 layout grid; place app elements with grid-column / grid-row */
@@ -27,12 +30,9 @@ html, body {
   align-items: center;
   justify-content: center;
   font-size: 3rem;
-  font-family: monospace;
   color: white;
 }
 
 .button_input {
-  font-size: 1.5rem;
-  font-family: monospace;
   cursor: pointer;
 }
