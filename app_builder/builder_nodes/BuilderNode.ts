@@ -3,6 +3,7 @@
 import { AppComponent } from "../../app_components/AppComponent.js";
 import { ContextMenu } from "../popup/ContextMenu.js";
 import { NodeCanvas } from "./NodeCanvas.js";
+import { AppElement } from "../../abstract_class/AppElement.js"
 
 const NODE_SIZE = 90; // starting width/height of a new node
 const MIN_SIZE = 50; // smallest a node can be resized to
@@ -11,51 +12,30 @@ const MIN_SIZE = 50; // smallest a node can be resized to
 const RESIZE_HANDLES = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 
 
-export class BuilderNode {
-  id: ReturnType<typeof crypto.randomUUID>;
-  defaultLabel:string;
-  defaultValue:string;
-  label: HTMLElement;
-  value: string;
+export class BuilderNode extends AppElement {
   Component: typeof AppComponent;
-  canvas: NodeCanvas;
-  element: HTMLElement;
   input:HTMLElement;
   output:HTMLElement;
-  width:number;
-  height:number;
-  x:number;
-  y:number;
+  canvas: NodeCanvas;
 
-  constructor(label:string, value:string, Component:typeof AppComponent, canvas:NodeCanvas, color:string, x:number, y:number) {
-    this.id = crypto.randomUUID();
-    this.defaultLabel = label;
-    this.defaultValue = value;
-    this.value = value;
+  constructor(
+    label:string, 
+    value:string, 
+    Component:typeof AppComponent, 
+    canvas:NodeCanvas, 
+    color:string, 
+    x:number, y:number) {
+    super(canvas, label, value, x, y, NODE_SIZE, NODE_SIZE)
     this.Component = Component;
-    this.canvas = canvas;
-    this.element = document.createElement("div");
     this.element.classList.add("visual_component");
     this.element.classList.add("builder_node");
     this.element.style.background = color;
 
-    // label lives in its own span so changing it doesn't wipe out the ports
-    this.label = document.createElement("span");
-    this.label.classList.add("label");
-    this.label.innerText = label;
-    this.element.appendChild(this.label);
+    this.canvas = canvas;
 
     // Init divs for input and output ports
     this.input = document.createElement("div");
     this.output = document.createElement("div");
-
-    //Node sizes
-    this.width = NODE_SIZE;
-    this.height = NODE_SIZE;
-
-    //Node position
-    this.x = 0;
-    this.y = 0;
 
     // Added before the ports so the ports sit on top where they overlap an edge
     RESIZE_HANDLES.forEach((dir) => {
@@ -102,32 +82,13 @@ export class BuilderNode {
     this.output.addEventListener("pointerdown", (e) => this.startConnection(e));
   }
 
-  setValue(newValue:string) {
-    this.value = newValue;
-  }
-
-  setLabel(newLabel:string) {
-    this.label.innerText = newLabel
-  }
-
   stop() {}
   
   changeValue() {}
 
-  updateConnections() {}
-
-  onConnect(other:BuilderNode, port:string) {}
-
   onClick() {}
 
-  onDisconnect(other:BuilderNode, port:string) {}
-
   onDelete() {}
-
-  // Value this node sends out of its output port; subclasses override
-  getOutput(): unknown {
-    return this.value;
-  }
 
   setSize(width:number, height:number) {
     this.width = width;

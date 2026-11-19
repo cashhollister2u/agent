@@ -5,7 +5,8 @@ import { NodeCanvas, NodeConnection } from "./builder_nodes/NodeCanvas.js";
 import { InputButtonNode } from "./builder_nodes/InputButtonNode.js";
 import { DataNode } from "./builder_nodes/DataNode.js";
 import { DisplayNode } from "./builder_nodes/DisplayNode.js";
-import { AppCanvas, ComponentConnection } from "../app_components/AppCanvas.js";
+import { AppCanvas } from "../app_components/AppCanvas.js";
+import { Connection } from "../abstract_class/Canvas.js";
 import { IntervalNode } from "./builder_nodes/IntervalNode.js";
 import { BuilderNode } from "./builder_nodes/BuilderNode.js";
 import { AppComponent } from "../app_components/AppComponent.js";
@@ -88,7 +89,7 @@ function build() {
   });
 
 
-  const connections:ComponentConnection[] = [];
+  const connections:Connection[] = [];
   nodeCanvas.getConnections().forEach((nodeConnection: NodeConnection) => {
     const fromComp = nodeCompMap.get(nodeConnection.from);
     const toComp = nodeCompMap.get(nodeConnection.to);

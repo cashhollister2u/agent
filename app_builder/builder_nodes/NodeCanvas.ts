@@ -1,11 +1,12 @@
 import { AppComponent } from "../../app_components/AppComponent.js";
 import { BuilderNode } from "./BuilderNode.js";
 import { DisplayNode } from "./DisplayNode.js";
+import { Canvas, Connection } from "../../abstract_class/Canvas.js";
 
 // Canvas that holds draggable nodes and the lines connecting them
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-export interface NodeConnection {
+export interface NodeConnection extends Connection{
   from: BuilderNode;
   to: BuilderNode;
   path: SVGPathElement;
@@ -13,24 +14,19 @@ export interface NodeConnection {
 
 export type Point = { x: number; y: number };
 
-export class NodeCanvas {
-  element: HTMLDivElement;
+export class NodeCanvas extends Canvas {
   svg: SVGSVGElement;
   nodes: BuilderNode[];
   connections: NodeConnection[];
 
   constructor(parent:HTMLElement, grid_column:string = "3 / 11", grid_row:string = "1 / 11") {
-    this.element = document.createElement("div");
+    super(parent, grid_column, grid_row)
     this.element.classList.add("node_canvas");
-    this.element.style.gridColumn = grid_column;
-    this.element.style.gridRow = grid_row;
-
     this.svg = document.createElementNS(SVG_NS, "svg");
     this.element.appendChild(this.svg);
-    parent.appendChild(this.element);
 
     this.nodes = [];
-    this.connections = []; // { from, to, path }
+    this.connections = []
   }
 
   disconnect() { 
