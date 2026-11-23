@@ -1,5 +1,11 @@
 import { Canvas } from "./Canvas.js"
 
+export interface DataOptions {
+  clear_args: boolean;
+  append_args: boolean;
+  run_only: boolean;
+}
+
 export abstract class AppElement{
     id: ReturnType<typeof crypto.randomUUID>;
     element: HTMLElement;
@@ -12,6 +18,8 @@ export abstract class AppElement{
     y:number;
     width:number;
     height:number;
+    options: DataOptions;
+
 
     constructor(
         canvas:Canvas, 
@@ -25,7 +33,8 @@ export abstract class AppElement{
         this.defaultLabel = label;
         this.defaultValue = value;
         this.value = value;
-
+        this.options = {clear_args: false, append_args:false, run_only:false};
+        
         // label lives in its own span so changing it doesn't wipe out the ports
         this.label = document.createElement("span");
         this.label.classList.add("label");
@@ -51,7 +60,15 @@ export abstract class AppElement{
 
     onDisconnect(other:AppElement, port:string) {}
 
-    updateConnections() {}
+    // Sends the result to everything connected to this element's output;
+    // each receiver handles it in its own onInput (no class checks needed here)
+    updateConnections(output: unknown) {
+        this.canvas.outputsOf(this).forEach((target) => target.onInput(this, output, this.options));
+    }
+
+    // Called when an element connected to this one's input sends a value.
+    // Each subclass decides what receiving means; the default ignores it.
+    onInput(from: AppElement, value: unknown, options: DataOptions) {}
 
     getOutput(): unknown {
         return this.value;

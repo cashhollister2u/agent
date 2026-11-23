@@ -9,15 +9,10 @@ export class IntervalTrigger extends AppComponent {
     this.intervalId = null
     this.start();
   }
-
+  
   updateConnections() {
-      const nodes = this.canvas.outputsOf(this);
-      nodes.forEach(node => {
-        if (node instanceof DataFunction) {
-          node.run()
-        };
-      });
-    }
+    this.canvas.outputsOf(this).forEach((target) => target.run?.());
+  }
   
   start() {
     const seconds = Number(this.value);

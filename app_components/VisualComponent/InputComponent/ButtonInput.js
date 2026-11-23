@@ -19,22 +19,11 @@ export class ButtonInput extends VisualComponent {
 
     this.handleClick = () => this.value;
     this.element.addEventListener("click", () => this.onClick());
-  }
 
-  updateConnections() {
-      const nodes = this.canvas.outputsOf(this);
-      nodes.forEach(node => {
-        if (node instanceof DataFunction) {
-          node.appendArg(this.id, this.value)
-          node.run()
-        };
-        if (node instanceof DisplayComponent) {
-          node.setLabel(String(this.value))
-        }
-      });
-    }
+    this.options = {clear_args: false, append_args:true, run_only:false}
+  }
   
     onClick() {
-      this.updateConnections()
+      this.updateConnections(this.value)
     }
 }

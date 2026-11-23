@@ -9,22 +9,12 @@ export class IntervalNode extends BuilderNode {
     this.addOutputPort();
     this.value = value;
     this.intervalId = null;
+    this.options = {clear_args: false, append_args:true, run_only:true}
   }
-
-  
-  updateConnections() {
-    const nodes = this.canvas.outputsOf(this);
-    nodes.forEach(node => {
-      if (node instanceof DataNode) {
-        node.run()
-      };
-    });
-  }
-
 
   start() {
     if (this.intervalId) return;
-    this.intervalId = setInterval(() => this.updateConnections(), this.value*1000);
+    this.intervalId = setInterval(() => this.updateConnections(null), this.value*1000);
   }
 
   stop() {
@@ -45,6 +35,9 @@ export class IntervalNode extends BuilderNode {
     }
   }
 
+  updateConnections() {
+    this.canvas.outputsOf(this).forEach((target) => target.run?.());
+  }
 
   onDelete() { this.stop() }
 

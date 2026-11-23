@@ -17,6 +17,12 @@ export class DisplayNode extends BuilderNode {
     this.setLabel(String(this.value));
   }
 
+  // A connected element sent a new value: show it
+  onInput(from, value) {
+    this.setValue(value);
+    this.setLabel(typeof value === "string" ? value : JSON.stringify(value));
+  }
+
   onDisconnect(other, port) {
     if (port !== "input") return
     this.setValue(this.defaultValue)

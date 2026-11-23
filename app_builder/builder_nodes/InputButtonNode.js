@@ -8,23 +8,11 @@ export class InputButtonNode extends BuilderNode {
   constructor(label, value, AppComponent, canvas, color, x, y) {
     super(label, value, AppComponent, canvas, color, x, y)
     this.addOutputPort();
-  }
-
-  updateConnections() {
-    const nodes = this.canvas.outputsOf(this);
-    nodes.forEach(node => {
-      if (node instanceof DataNode) {
-        node.appendArg(this.id, this.value)
-        node.run()
-      };
-      if (node instanceof DisplayNode) {
-        node.setLabel(String(this.value))
-      }
-    });
+    this.options = {clear_args: false, append_args:true, run_only:false}
   }
 
   onClick() {
-    this.updateConnections()
+    this.updateConnections(this.value)
   }
 
   changeValue() {

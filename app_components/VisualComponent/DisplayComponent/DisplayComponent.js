@@ -19,4 +19,10 @@ export class DisplayComponent extends VisualComponent {
     }
     this.setLabel(String(this.value));
   }
+
+  // A connected element sent a new value: show it
+  onInput(from, value) {
+    this.setValue(value);
+    this.setLabel(typeof value === "string" ? value : JSON.stringify(value));
+  }
 }
