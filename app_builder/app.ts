@@ -13,6 +13,7 @@ import { AppComponent } from "../app_components/AppComponent.js";
 import { IntervalTrigger } from "../app_components/DataComponent/IntervalTrigger.js";
 import { openApp } from "../my_apps/openApp.js";
 import { VisualComponent } from "../app_components/VisualComponent/VisualComponent.js";
+import { ClearNode } from "./builder_nodes/ClearNode.js";
 
 
 // --- Wiring them together ---
@@ -29,6 +30,7 @@ const toolbar_options = [
   { NodeType: IntervalNode, Component: IntervalTrigger, label: "Set Interval", value: "", color: "#e7e73c", grid_row: 1 },
   { NodeType: DataNode, Component: DataFunction, label: "Data", value: "", color: "#2ecc71", grid_row: 2 },
   { NodeType: DisplayNode, Component:DisplayComponent, label: "Display", value: "", color: "#db3434", grid_row: 3 },
+  { NodeType: ClearNode, Component: DataFunction, label: "Clear", value: "", color: "#2eccc1", grid_row: 4 },
 ];
 
 const buttonHeight = 100;
