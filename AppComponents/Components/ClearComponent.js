@@ -1,7 +1,7 @@
 import { AppComponent } from "../AppComponent.js";
-import { DataElement } from "../../abstract_class/DataElement.js";
+import { DataElement } from "../../Abstract/Elements/DataElement.js";
 
-export class ClearArgs extends DataElement(AppComponent) {
+export class ClearComponent extends DataElement(AppComponent) {
   constructor(...params) {
     super(...params);
     this.options = { clear_args: true };

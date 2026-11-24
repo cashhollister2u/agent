@@ -1,4 +1,4 @@
-import { AppElement } from "../abstract_class/AppElement.js";
+import { AppElement } from "../Abstract/AppElement.js";
 import { AppCanvas } from "./AppCanvas.js";
 
 export class AppComponent extends AppElement {

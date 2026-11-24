@@ -1,7 +1,7 @@
-import { BuilderNode } from "./BuilderNode.js";
-import { IntervalPopup } from "../popup/IntervalPopup.js";
+import { BuilderNode } from "../BuilderNode.js";
+import { IntervalPopup } from "../../Popups/IntervalPopup.js";
 import { DataNode } from "./DataNode.js";
-import { IntervalElement } from "../../abstract_class/IntervalElement.js";
+import { IntervalElement } from "../../../Abstract/Elements/IntervalElement.js";
 
 export class IntervalNode extends IntervalElement(BuilderNode) {
   constructor(label, value, AppComponent, canvas, color, x, y, args=[]) {

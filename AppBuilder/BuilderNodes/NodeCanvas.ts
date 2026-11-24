@@ -1,7 +1,7 @@
-import { AppComponent } from "../../app_components/AppComponent.js";
+import { AppComponent } from "../../AppComponents/AppComponent.js";
 import { BuilderNode } from "./BuilderNode.js";
-import { DisplayNode } from "./DisplayNode.js";
-import { Canvas, Connection } from "../../abstract_class/Canvas.js";
+import { DisplayNode } from "./Nodes/DisplayNode.js";
+import { Canvas, Connection } from "../../Abstract/Canvas.js";
 
 // Canvas that holds draggable nodes and the lines connecting them
 const SVG_NS = "http://www.w3.org/2000/svg";

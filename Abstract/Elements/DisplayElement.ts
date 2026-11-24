@@ -1,5 +1,5 @@
 // abstract_class/DisplayElement.ts
-import type { AppElement, ElementClass } from "./AppElement.js";
+import type { AppElement, ElementClass } from "../AppElement.js";
 
 
 export function DisplayElement<TBase extends ElementClass>(Base: TBase) {

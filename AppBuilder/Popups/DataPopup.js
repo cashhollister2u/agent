@@ -3,11 +3,11 @@ import { Popup } from "./Popup.js";
 // Popup for editing a data node's Python function.
 // The code is kept as a string and run by the Python backend (backend/server.py).
 export class DataPopup extends Popup {
-  constructor(label, dataFunction, on_save){
-    super("Enter Function", { label, dataFunction }, on_save)
+  constructor(label, DataComponent, on_save){
+    super("Enter Function", { label, DataComponent }, on_save)
   }
 
-  buildContent({ label, dataFunction }) {
+  buildContent({ label, DataComponent }) {
     this.labelInput = document.createElement("input");
     this.labelInput.type = "text";
     this.labelInput.placeholder = "Label";
@@ -18,7 +18,7 @@ export class DataPopup extends Popup {
     this.input.cols = 80;
     this.input.spellcheck = false;
     this.input.placeholder = 'def transform(args):\n    return sum(args)';
-    this.input.value = dataFunction || "";
+    this.input.value = DataComponent || "";
     // Tab inserts 4 spaces instead of leaving the textarea, since Python needs indentation
     this.input.addEventListener("keydown", (e) => {
       if (e.key !== "Tab") return;

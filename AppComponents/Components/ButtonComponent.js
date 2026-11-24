@@ -1,11 +1,10 @@
 import { VisualComponent } from "../VisualComponent.js";
-import { DataFunction } from "../../DataComponent/DataFunction.js";
-import { DisplayComponent } from "../DisplayComponent/DisplayComponent.js";
-import { InputElement } from "../../../abstract_class/InputElement.js";
+import { DataComponent } from "./DataComponent.js";
+import { InputElement } from "../../Abstract/Elements/InputElement.js";
 
 
 // Creates a button in its own element inside parent and calls on_click when pressed
-export class ButtonInput extends InputElement(VisualComponent) {
+export class ButtonComponent extends InputElement(VisualComponent) {
   constructor(canvas, label, value, x, y, width, height, args=[]) {
     super(canvas, label, value, x, y, width, height);
     this.button = document.createElement("button");

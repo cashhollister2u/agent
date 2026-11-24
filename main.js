@@ -49,7 +49,7 @@ function createWindow(width = 800, height = 600) {
 }
 
 // Opens an app from my_apps/<name> in its own window, using the shared template.
-// (Main-process only; to open a live HTML element, use app_builder/openApp.ts from a page.)
+// (Main-process only; to open a live HTML element, use my_apps/openApp.ts from a page.)
 // function openApp(name) {
 //   const win = createWindow();
 //   win.loadFile('my_apps/index.html', { query: { app: name } });
@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
   startBackend();
   createWindow().loadFile('chat/index.html');
   // openApp('clock');
-  createWindow(1200, 900).loadFile('app_builder/index.html');
+  createWindow(1200, 900).loadFile('AppBuilder/index.html');
   let response = await callBackend("ping",{})
   console.log(response)
 });

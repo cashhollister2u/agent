@@ -1,5 +1,5 @@
 // abstract_class/IntervalElement.ts
-import type { ElementClass } from "./AppElement.js";
+import type { ElementClass } from "../AppElement.js";
 
 
 export function IntervalElement<TBase extends ElementClass>(Base: TBase) {

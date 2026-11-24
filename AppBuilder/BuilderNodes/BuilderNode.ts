@@ -1,9 +1,9 @@
 // A colored, draggable node; subclasses add an input port (left) and/or output port (right)
 
-import { AppComponent } from "../../app_components/AppComponent.js";
-import { ContextMenu } from "../popup/ContextMenu.js";
+import { AppComponent } from "../../AppComponents/AppComponent.js";
+import { ContextMenu } from "../Popups/ContextMenu.js";
 import { NodeCanvas } from "./NodeCanvas.js";
-import { AppElement } from "../../abstract_class/AppElement.js"
+import { AppElement } from "../../Abstract/AppElement.js"
 
 const NODE_SIZE = 90; // starting width/height of a new node
 const MIN_SIZE = 50; // smallest a node can be resized to

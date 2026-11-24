@@ -1,6 +1,6 @@
 // abstract_class/DataElement.ts
-import type { AppElement, ElementClass, DataOptions } from "./AppElement.js";
-import { cleanError } from "../app_builder/popup/DataPopup.js";
+import type { AppElement, ElementClass, DataOptions } from "../AppElement.js";
+import { cleanError } from "../../AppBuilder/Popups/DataPopup.js";
 
 
 // window.backend comes from preload.js

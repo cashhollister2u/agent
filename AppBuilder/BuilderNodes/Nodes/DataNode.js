@@ -1,7 +1,7 @@
-import { BuilderNode } from "./BuilderNode.js";
+import { BuilderNode } from "../BuilderNode.js";
 import { DisplayNode } from "./DisplayNode.js";
-import { DataPopup, cleanError } from "../popup/DataPopup.js";
-import { DataElement } from "../../abstract_class/DataElement.js";
+import { DataPopup, cleanError } from "../../Popups/DataPopup.js";
+import { DataElement } from "../../../Abstract/Elements/DataElement.js";
 
 
 export class DataNode extends DataElement(BuilderNode) {

@@ -1,4 +1,4 @@
-import { AppComponent } from "../AppComponent.js";
+import { AppComponent } from "./AppComponent.js";
 
 // Numbers are pixels; strings like "100%" are used as-is
 const toCss = (size) => (typeof size === "number" ? `${size}px` : size);

@@ -1,5 +1,5 @@
 // abstract_class/InputElement.ts
-import type { ElementClass } from "./AppElement.js";
+import type { ElementClass } from "../AppElement.js";
 
 
 export function InputElement<TBase extends ElementClass>(Base: TBase) {

@@ -1,6 +1,6 @@
-import { AppComponent } from "../../AppComponent.js";
+import { AppComponent } from "../AppComponent.js";
 import { VisualComponent } from "../VisualComponent.js";
-import { DisplayElement } from "../../../abstract_class/DisplayElement.js";
+import { DisplayElement } from "../../Abstract/Elements/DisplayElement.js";
 
 export class DisplayComponent extends DisplayElement(VisualComponent) {
   constructor(canvas, label, value, x, y, width, height, args=[]) {

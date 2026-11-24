@@ -1,19 +1,19 @@
-import { ButtonInput } from "../app_components/VisualComponent/InputComponent/ButtonInput.js";
-import { DataFunction } from "../app_components/DataComponent/DataFunction.js";
-import { DisplayComponent } from "../app_components/VisualComponent/DisplayComponent/DisplayComponent.js";
-import { NodeCanvas, NodeConnection } from "./builder_nodes/NodeCanvas.js";
-import { InputButtonNode } from "./builder_nodes/InputButtonNode.js";
-import { DataNode } from "./builder_nodes/DataNode.js";
-import { DisplayNode } from "./builder_nodes/DisplayNode.js";
-import { AppCanvas } from "../app_components/AppCanvas.js";
-import { Connection } from "../abstract_class/Canvas.js";
-import { IntervalNode } from "./builder_nodes/IntervalNode.js";
-import { BuilderNode } from "./builder_nodes/BuilderNode.js";
-import { AppComponent } from "../app_components/AppComponent.js";
-import { IntervalTrigger } from "../app_components/DataComponent/IntervalTrigger.js";
+import { ButtonComponent } from "../AppComponents/Components/ButtonComponent.js";
+import { DataComponent } from "../AppComponents/Components/DataComponent.js";
+import { DisplayComponent } from "../AppComponents/Components/DisplayComponent.js";
+import { NodeCanvas, NodeConnection } from "./BuilderNodes/NodeCanvas.js";
+import { ButtonNode } from "./BuilderNodes/Nodes/ButtonNode.js";
+import { DataNode } from "./BuilderNodes/Nodes/DataNode.js";
+import { DisplayNode } from "./BuilderNodes/Nodes/DisplayNode.js";
+import { AppCanvas } from "../AppComponents/AppCanvas.js";
+import { Connection } from "../Abstract/Canvas.js";
+import { IntervalNode } from "./BuilderNodes/Nodes/IntervalNode.js";
+import { BuilderNode } from "./BuilderNodes/BuilderNode.js";
+import { AppComponent } from "../AppComponents/AppComponent.js";
+import { IntervalTrigger } from "../AppComponents/Components/IntervalTrigger.js";
 import { openApp } from "../my_apps/openApp.js";
-import { VisualComponent } from "../app_components/VisualComponent/VisualComponent.js";
-import { ClearNode } from "./builder_nodes/ClearNode.js";
+import { VisualComponent } from "../AppComponents/VisualComponent.js";
+import { ClearNode } from "./BuilderNodes/Nodes/ClearNode.js";
 
 
 // --- Wiring them together ---
@@ -26,18 +26,18 @@ const toolbarCanvas = new AppCanvas(appBuilder, "1 / 3", "1 / 11");
 let buildWindow: Window | null = null;
 
 const toolbar_options = [
-  { NodeType: InputButtonNode, Component: ButtonInput, label: "Input Button", value: "", color: "#4a3ce7", grid_row: 0 },
-  { NodeType: IntervalNode, Component: IntervalTrigger, label: "Set Interval", value: "", color: "#e7e73c", grid_row: 1 },
-  { NodeType: DataNode, Component: DataFunction, label: "Data", value: "", color: "#2ecc71", grid_row: 2 },
+  { NodeType: ButtonNode, Component: ButtonComponent, label: "Button", value: "", color: "#4a3ce7", grid_row: 0 },
+  { NodeType: IntervalNode, Component: IntervalTrigger, label: "Interval", value: "", color: "#e7e73c", grid_row: 1 },
+  { NodeType: DataNode, Component: DataComponent, label: "Data", value: "", color: "#2ecc71", grid_row: 2 },
   { NodeType: DisplayNode, Component:DisplayComponent, label: "Display", value: "", color: "#db3434", grid_row: 3 },
-  { NodeType: ClearNode, Component: DataFunction, label: "Clear", value: "", color: "#2eccc1", grid_row: 4 },
+  { NodeType: ClearNode, Component: DataComponent, label: "Clear", value: "", color: "#2eccc1", grid_row: 4 },
 ];
 
 const buttonHeight = 100;
 
 // Toolbar runs down the left two columns; canvas fills the rest
 toolbar_options.forEach(({ NodeType, Component, label, value, color, grid_row }) => {
-  const button = new ButtonInput(toolbarCanvas, label, value, 0, buttonHeight*grid_row, "100%", buttonHeight);
+  const button = new ButtonComponent(toolbarCanvas, label, value, 0, buttonHeight*grid_row, "100%", buttonHeight);
   button.element.addEventListener("click", () => nodeCanvas.addNode(NodeType, Component, label, value, color));
 });
 
@@ -108,6 +108,6 @@ function build() {
 
   buildWindow = openApp(appCanvas.element, "TODO: App name", appWidth + XPAD, appHeight + YPAD)
 }
-const buildButton = new ButtonInput(toolbarCanvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
+const buildButton = new ButtonComponent(toolbarCanvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
 buildButton.element.addEventListener("click", () => { 
   build() }) 

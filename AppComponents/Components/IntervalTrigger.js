@@ -1,6 +1,6 @@
-import { IntervalElement } from "../../abstract_class/IntervalElement.js";
+import { IntervalElement } from "../../Abstract/Elements/IntervalElement.js";
 import { AppComponent } from "../AppComponent.js";
-import { DataFunction } from "./DataFunction.js";
+import { DataComponent } from "./DataComponent.js";
 
 
 export class IntervalTrigger extends IntervalElement(AppComponent) {
