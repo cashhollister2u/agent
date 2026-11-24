@@ -11,9 +11,9 @@ export abstract class AppElement{
     element: HTMLElement;
     canvas: Canvas;
     defaultLabel:string;
-    defaultValue:string;
+    defaultValue:unknown;
     label: HTMLElement;
-    value: string;
+    value: unknown;
     x:number;
     y:number;
     width:number;
@@ -24,7 +24,7 @@ export abstract class AppElement{
     constructor(
         canvas:Canvas, 
         label:string, 
-        value:string, 
+        value:unknown, 
         x:number, y:number, 
         width:number, height:number) {
         this.id = crypto.randomUUID();
@@ -48,7 +48,7 @@ export abstract class AppElement{
         this.height = height;
     }
     
-    setValue(newValue:string) {
+    setValue(newValue:unknown) {
         this.value = newValue;
     }
 
