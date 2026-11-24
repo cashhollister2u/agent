@@ -1,5 +1,7 @@
 import { Canvas } from "./Canvas.js"
 
+export type ElementClass = abstract new (...params: any[]) => AppElement;
+
 export interface DataOptions {
   clear_args: boolean;
   append_args: boolean;
@@ -48,6 +50,8 @@ export abstract class AppElement{
         this.height = height;
     }
     
+    run() {}
+
     setValue(newValue:unknown) {
         this.value = newValue;
     }

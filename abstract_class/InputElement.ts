@@ -1,9 +1,6 @@
-// abstract_class/DataElement.ts
-import type { AppElement } from "./AppElement.js";
+// abstract_class/InputElement.ts
+import type { ElementClass } from "./AppElement.js";
 
-
-// Any class whose constructor builds an AppElement (abstract allowed)
-type ElementClass = abstract new (...params: any[]) => AppElement;
 
 export function InputElement<TBase extends ElementClass>(Base: TBase) {
   abstract class InputElement extends Base {

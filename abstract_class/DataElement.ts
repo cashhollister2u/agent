@@ -1,5 +1,5 @@
 // abstract_class/DataElement.ts
-import type { AppElement, DataOptions } from "./AppElement.js";
+import type { AppElement, ElementClass, DataOptions } from "./AppElement.js";
 import { cleanError } from "../app_builder/popup/DataPopup.js";
 
 
@@ -11,9 +11,6 @@ declare global {
 }
 
 export interface Arg { fromId: string; value: unknown; }
-
-// Any class whose constructor builds an AppElement (abstract allowed)
-type ElementClass = abstract new (...params: any[]) => AppElement;
 
 export function DataElement<TBase extends ElementClass>(Base: TBase) {
   abstract class DataElement extends Base {
