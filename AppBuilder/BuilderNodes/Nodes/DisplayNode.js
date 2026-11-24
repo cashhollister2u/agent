@@ -1,9 +1,10 @@
 import { BuilderNode } from "../BuilderNode.js";
 import { DisplayElement } from "../../../Abstract/Elements/DisplayElement.js";
+import { DisplayComponent } from "../../AppComponents/Components/DisplayComponent.js";
 
 export class DisplayNode extends DisplayElement(BuilderNode) {
-  constructor(label, value, AppComponent, canvas, color, x, y) {
-    super(label, value, AppComponent, canvas, color, x, y)
+  constructor(label, canvas, color, x, y) {
+    super(label, "", DisplayComponent, canvas, color, x, y)
     this.addInputPort();
   }
 }

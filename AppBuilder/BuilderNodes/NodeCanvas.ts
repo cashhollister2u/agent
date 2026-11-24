@@ -1,4 +1,3 @@
-import { AppComponent } from "../AppComponents/AppComponent.js";
 import { BuilderNode } from "./BuilderNode.js";
 import { DisplayNode } from "./Nodes/DisplayNode.js";
 import { Canvas, Connection } from "../../Abstract/Canvas.js";
@@ -13,6 +12,11 @@ export interface NodeConnection extends Connection{
 }
 
 export type Point = { x: number; y: number };
+
+// Any node class (ButtonNode, DataNode, ...): its constructor picks its own AppComponent
+export type NodeClass = new (
+  label: string, canvas: NodeCanvas, color: string, x: number, y: number,
+) => BuilderNode;
 
 export class NodeCanvas extends Canvas {
   svg: SVGSVGElement;
@@ -49,10 +53,11 @@ export class NodeCanvas extends Canvas {
   }
 
 
-  addNode(NodeType:typeof BuilderNode, Component:typeof AppComponent, label:string, value:string, color:string) {
+  addNode(NodeType: NodeClass, label:string, color:string) {
     // Stagger new nodes so they don't stack exactly on top of each other
     const offset = (this.nodes.length % 10) * 20;
-    const newNode = new NodeType(label, value, Component, this, color, 40 + offset, 40 + offset);
+    // Each node class passes its own AppComponent to BuilderNode, so none is given here
+    const newNode = new NodeType(label, this, color, 40 + offset, 40 + offset);
     this.nodes.push(newNode);
     return newNode;
   }

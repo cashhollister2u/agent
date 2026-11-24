@@ -1,12 +1,12 @@
 import { BuilderNode } from "../BuilderNode.js";
-import { DisplayNode } from "./DisplayNode.js";
-import { DataPopup, cleanError } from "../Popups/DataPopup.js";
+import { DataPopup } from "../Popups/DataPopup.js";
 import { DataElement } from "../../../Abstract/Elements/DataElement.js";
+import { DataComponent } from "../../AppComponents/Components/DataComponent.js";
 
 
 export class DataNode extends DataElement(BuilderNode) {
-  constructor(label, value, AppComponent, canvas, color, x, y) {
-    super(label, value, AppComponent, canvas, color, x, y)
+  constructor(label, canvas, color, x, y) {
+    super(label, "", DataComponent, canvas, color, x, y)
     this.addInputPort();
     this.addOutputPort();
 

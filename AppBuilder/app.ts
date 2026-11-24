@@ -1,6 +1,4 @@
 import { ButtonComponent } from "./AppComponents/Components/ButtonComponent.js";
-import { DataComponent } from "./AppComponents/Components/DataComponent.js";
-import { DisplayComponent } from "./AppComponents/Components/DisplayComponent.js";
 import { NodeCanvas, NodeConnection } from "./BuilderNodes/NodeCanvas.js";
 import { ButtonNode } from "./BuilderNodes/Nodes/ButtonNode.js";
 import { DataNode } from "./BuilderNodes/Nodes/DataNode.js";
@@ -10,11 +8,9 @@ import { Connection } from "../Abstract/Canvas.js";
 import { IntervalNode } from "./BuilderNodes/Nodes/IntervalNode.js";
 import { BuilderNode } from "./BuilderNodes/BuilderNode.js";
 import { AppComponent } from "./AppComponents/AppComponent.js";
-import { IntervalTrigger } from "./AppComponents/Components/IntervalTrigger.js";
 import { openApp } from "../MyApps/openApp.js";
 import { VisualComponent } from "./AppComponents/VisualComponent.js";
 import { ClearNode } from "./BuilderNodes/Nodes/ClearNode.js";
-import { ClearComponent } from "./AppComponents/Components/ClearComponent.js";
 
 
 // --- Wiring them together ---
@@ -27,19 +23,19 @@ const toolbarCanvas = new AppCanvas(appBuilder, "1 / 3", "1 / 11");
 let buildWindow: Window | null = null;
 
 const toolbar_options = [
-  { NodeType: ButtonNode, Component: ButtonComponent, label: "Button", value: "", color: "#4a3ce7", grid_row: 0 },
-  { NodeType: IntervalNode, Component: IntervalTrigger, label: "Interval", value: "", color: "#e7e73c", grid_row: 1 },
-  { NodeType: DataNode, Component: DataComponent, label: "Data", value: "", color: "#2ecc71", grid_row: 2 },
-  { NodeType: DisplayNode, Component:DisplayComponent, label: "Display", value: "", color: "#db3434", grid_row: 3 },
-  { NodeType: ClearNode, Component: ClearComponent, label: "Clear", value: "", color: "#2eccc1", grid_row: 4 },
+  { NodeType: ButtonNode,  label: "Button", color: "#4a3ce7", grid_row: 0 },
+  { NodeType: IntervalNode, label: "Interval", color: "#e7e73c", grid_row: 1 },
+  { NodeType: DataNode, label: "Data", color: "#2ecc71", grid_row: 2 },
+  { NodeType: DisplayNode, label: "Display", color: "#db3434", grid_row: 3 },
+  { NodeType: ClearNode, label: "Clear", color: "#2eccc1", grid_row: 4 },
 ];
 
 const buttonHeight = 100;
 
 // Toolbar runs down the left two columns; canvas fills the rest
-toolbar_options.forEach(({ NodeType, Component, label, value, color, grid_row }) => {
-  const button = new ButtonComponent(toolbarCanvas, label, value, 0, buttonHeight*grid_row, "100%", buttonHeight);
-  button.element.addEventListener("click", () => nodeCanvas.addNode(NodeType, Component, label, value, color));
+toolbar_options.forEach(({ NodeType, label, color, grid_row }) => {
+  const button = new ButtonComponent(toolbarCanvas, label, 0, buttonHeight*grid_row, "100%", buttonHeight);
+  button.element.addEventListener("click", () => nodeCanvas.addNode(NodeType, label, color));
 });
 
 function build() {

@@ -1,11 +1,11 @@
 import { BuilderNode } from "../BuilderNode.js";
 import { IntervalPopup } from "../Popups/IntervalPopup.js";
-import { DataNode } from "./DataNode.js";
 import { IntervalElement } from "../../../Abstract/Elements/IntervalElement.js";
+import { IntervalComponent } from "../../AppComponents/Components/IntervalComponent.js";
 
 export class IntervalNode extends IntervalElement(BuilderNode) {
-  constructor(label, value, AppComponent, canvas, color, x, y, args=[]) {
-    super(label, value, AppComponent, canvas, color, x, y)
+  constructor(label, canvas, color, x, y, args=[]) {
+    super(label, "", IntervalComponent, canvas, color, x, y)
     this.addOutputPort();
   }
 

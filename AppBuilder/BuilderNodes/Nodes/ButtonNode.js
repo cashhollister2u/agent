@@ -1,12 +1,11 @@
 import { BuilderNode } from "../BuilderNode.js";
 import { InputPopup } from "../Popups/InputPopup.js";
-import { DataNode } from "./DataNode.js";
-import { DisplayNode } from "./DisplayNode.js";
 import { InputElement } from "../../../Abstract/Elements/InputElement.js";
+import { ButtonComponent } from "../../AppComponents/Components/ButtonComponent.js";
 
 export class ButtonNode extends InputElement(BuilderNode) {
-  constructor(label, value, AppComponent, canvas, color, x, y) {
-    super(label, value, AppComponent, canvas, color, x, y)
+  constructor(label, canvas, color, x, y) {
+    super(label, "", ButtonComponent, canvas, color, x, y)
     this.addOutputPort();
   }
 
