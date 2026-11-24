@@ -1,7 +1,7 @@
 import { BuilderNode } from "../BuilderNode.js";
 import { DataElement } from "../../../Abstract/Elements/DataElement.js";
 import { NodeCanvas } from "../NodeCanvas.js";
-import { AppComponent } from "../../../AppComponents/AppComponent.js";
+import { AppComponent } from "../../AppComponents/AppComponent.js";
 
 
 export class ClearNode extends DataElement(BuilderNode) {

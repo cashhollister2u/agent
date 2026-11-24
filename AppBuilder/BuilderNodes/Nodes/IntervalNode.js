@@ -1,5 +1,5 @@
 import { BuilderNode } from "../BuilderNode.js";
-import { IntervalPopup } from "../../Popups/IntervalPopup.js";
+import { IntervalPopup } from "../Popups/IntervalPopup.js";
 import { DataNode } from "./DataNode.js";
 import { IntervalElement } from "../../../Abstract/Elements/IntervalElement.js";
 

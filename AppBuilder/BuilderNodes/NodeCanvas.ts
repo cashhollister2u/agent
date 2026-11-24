@@ -1,4 +1,4 @@
-import { AppComponent } from "../../AppComponents/AppComponent.js";
+import { AppComponent } from "../AppComponents/AppComponent.js";
 import { BuilderNode } from "./BuilderNode.js";
 import { DisplayNode } from "./Nodes/DisplayNode.js";
 import { Canvas, Connection } from "../../Abstract/Canvas.js";

@@ -1,6 +1,6 @@
 import { VisualComponent } from "../VisualComponent.js";
 import { DataComponent } from "./DataComponent.js";
-import { InputElement } from "../../Abstract/Elements/InputElement.js";
+import { InputElement } from "../../../Abstract/Elements/InputElement.js";
 
 
 // Creates a button in its own element inside parent and calls on_click when pressed

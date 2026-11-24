@@ -1,6 +1,6 @@
 import { AppComponent } from "../AppComponent.js";
-import { cleanError } from "../../AppBuilder/Popups/DataPopup.js";
-import { DataElement } from "../../Abstract/Elements/DataElement.js";
+import { cleanError } from "../../BuilderNodes/Popups/DataPopup.js";
+import { DataElement } from "../../../Abstract/Elements/DataElement.js";
 
 
 export class DataComponent extends DataElement(AppComponent) {

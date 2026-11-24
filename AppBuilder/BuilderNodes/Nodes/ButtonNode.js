@@ -1,5 +1,5 @@
 import { BuilderNode } from "../BuilderNode.js";
-import { InputPopup } from "../../Popups/InputPopup.js";
+import { InputPopup } from "../Popups/InputPopup.js";
 import { DataNode } from "./DataNode.js";
 import { DisplayNode } from "./DisplayNode.js";
 import { InputElement } from "../../../Abstract/Elements/InputElement.js";

@@ -1,4 +1,4 @@
-import { IntervalElement } from "../../Abstract/Elements/IntervalElement.js";
+import { IntervalElement } from "../../../Abstract/Elements/IntervalElement.js";
 import { AppComponent } from "../AppComponent.js";
 import { DataComponent } from "./DataComponent.js";
 

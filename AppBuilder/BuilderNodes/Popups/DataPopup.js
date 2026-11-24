@@ -1,4 +1,4 @@
-import { Popup } from "./Popup.js";
+import { Popup } from "../Popup.js";
 
 // Popup for editing a data node's Python function.
 // The code is kept as a string and run by the Python backend (backend/server.py).

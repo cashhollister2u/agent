@@ -1,18 +1,18 @@
-import { ButtonComponent } from "../AppComponents/Components/ButtonComponent.js";
-import { DataComponent } from "../AppComponents/Components/DataComponent.js";
-import { DisplayComponent } from "../AppComponents/Components/DisplayComponent.js";
+import { ButtonComponent } from "./AppComponents/Components/ButtonComponent.js";
+import { DataComponent } from "./AppComponents/Components/DataComponent.js";
+import { DisplayComponent } from "./AppComponents/Components/DisplayComponent.js";
 import { NodeCanvas, NodeConnection } from "./BuilderNodes/NodeCanvas.js";
 import { ButtonNode } from "./BuilderNodes/Nodes/ButtonNode.js";
 import { DataNode } from "./BuilderNodes/Nodes/DataNode.js";
 import { DisplayNode } from "./BuilderNodes/Nodes/DisplayNode.js";
-import { AppCanvas } from "../AppComponents/AppCanvas.js";
+import { AppCanvas } from "./AppComponents/AppCanvas.js";
 import { Connection } from "../Abstract/Canvas.js";
 import { IntervalNode } from "./BuilderNodes/Nodes/IntervalNode.js";
 import { BuilderNode } from "./BuilderNodes/BuilderNode.js";
-import { AppComponent } from "../AppComponents/AppComponent.js";
-import { IntervalTrigger } from "../AppComponents/Components/IntervalTrigger.js";
-import { openApp } from "../my_apps/openApp.js";
-import { VisualComponent } from "../AppComponents/VisualComponent.js";
+import { AppComponent } from "./AppComponents/AppComponent.js";
+import { IntervalTrigger } from "./AppComponents/Components/IntervalTrigger.js";
+import { openApp } from "../MyApps/openApp.js";
+import { VisualComponent } from "./AppComponents/VisualComponent.js";
 import { ClearNode } from "./BuilderNodes/Nodes/ClearNode.js";
 
 

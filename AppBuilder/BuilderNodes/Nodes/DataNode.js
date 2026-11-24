@@ -1,6 +1,6 @@
 import { BuilderNode } from "../BuilderNode.js";
 import { DisplayNode } from "./DisplayNode.js";
-import { DataPopup, cleanError } from "../../Popups/DataPopup.js";
+import { DataPopup, cleanError } from "../Popups/DataPopup.js";
 import { DataElement } from "../../../Abstract/Elements/DataElement.js";
 
 

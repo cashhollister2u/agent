@@ -48,11 +48,11 @@ function createWindow(width = 800, height = 600) {
   });
 }
 
-// Opens an app from my_apps/<name> in its own window, using the shared template.
-// (Main-process only; to open a live HTML element, use my_apps/openApp.ts from a page.)
+// Opens an app from MyApps/<name> in its own window, using the shared template.
+// (Main-process only; to open a live HTML element, use MyApps/openApp.ts from a page.)
 // function openApp(name) {
 //   const win = createWindow();
-//   win.loadFile('my_apps/index.html', { query: { app: name } });
+//   win.loadFile('MyApps/index.html', { query: { app: name } });
 //   return win;
 // }
 

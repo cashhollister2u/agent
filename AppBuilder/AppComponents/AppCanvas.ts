@@ -1,5 +1,5 @@
 import { AppComponent } from "./AppComponent.js";
-import { Canvas, Connection} from "../Abstract/Canvas.js";
+import { Canvas, Connection} from "../../Abstract/Canvas.js";
 
 export class AppCanvas extends Canvas {
   components:AppComponent[];

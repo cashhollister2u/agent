@@ -1,5 +1,5 @@
 import { AppComponent } from "../AppComponent.js";
-import { DataElement } from "../../Abstract/Elements/DataElement.js";
+import { DataElement } from "../../../Abstract/Elements/DataElement.js";
 
 export class ClearComponent extends DataElement(AppComponent) {
   constructor(...params) {

@@ -1,4 +1,4 @@
-import { Popup } from "./Popup.js";
+import { Popup } from "../Popup.js";
 
 
 // Popup with a single text field

@@ -13,5 +13,5 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["AppBuilder", "AppComponents", "Abstract", "my_apps/openApp.ts"]
+  "include": ["AppBuilder", "Abstract", "MyApps/openApp.ts"]
 }

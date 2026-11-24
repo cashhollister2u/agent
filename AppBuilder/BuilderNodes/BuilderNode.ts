@@ -1,7 +1,7 @@
 // A colored, draggable node; subclasses add an input port (left) and/or output port (right)
 
-import { AppComponent } from "../../AppComponents/AppComponent.js";
-import { ContextMenu } from "../Popups/ContextMenu.js";
+import { AppComponent } from "../AppComponents/AppComponent.js";
+import { ContextMenu } from "./Popups/ContextMenu.js";
 import { NodeCanvas } from "./NodeCanvas.js";
 import { AppElement } from "../../Abstract/AppElement.js"
 

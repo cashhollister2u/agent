@@ -18,7 +18,7 @@ export function openApp(element: HTMLElement, title = "App", width = 800, height
   });
   document.querySelectorAll("style").forEach((style) => doc.head.appendChild(doc.importNode(style, true)));
 
-  // Same container as my_apps/index.html, so grid placement still works
+  // Same container as MyApps/index.html, so grid placement still works
   const root = doc.createElement("main");
   root.id = "application";
   root.className = "grid";
