@@ -1,4 +1,4 @@
-// abstract_class/DataElement.ts
+// abstract_class/DisplayElement.ts
 import type { AppElement } from "./AppElement.js";
 
 
