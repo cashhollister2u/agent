@@ -58,7 +58,7 @@ function createWindow(width = 800, height = 600) {
 
 app.whenReady().then(async () => {
   startBackend();
-  createWindow().loadFile('chat/index.html');
+  // createWindow().loadFile('chat/index.html');
   // openApp('clock');
   createWindow(1200, 900).loadFile('AppBuilder/index.html');
   let response = await callBackend("ping",{})

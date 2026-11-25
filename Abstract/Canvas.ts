@@ -9,11 +9,13 @@ export interface Connection<E extends AppElement = AppElement> {
 // E: the elements this canvas holds (BuilderNode for the editor, AppComponent for a built app).
 // C: its connection type, so NodeCanvas can add the SVG path to each connection.
 export abstract class Canvas<E extends AppElement = AppElement, C extends Connection<E> = Connection<E>> {
+  parent: HTMLElement;
   element: HTMLDivElement;
   appElements: E[];
   connections: C[];
 
   constructor(parent: HTMLElement, grid_column: string, grid_row: string) {
+    this.parent = parent;
     this.element = document.createElement("div");
     this.element.style.gridColumn = grid_column;
     this.element.style.gridRow = grid_row;

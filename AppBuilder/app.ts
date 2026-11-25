@@ -42,20 +42,17 @@ toolbar_options.forEach(({ NodeType, label, grid_row }) => {
 
 
 // Build Button
-function build() {
+function build(load=true) {
   if (nodeCanvas.getNodes().length == 0) return;
 
-  const application = document.getElementById("application");
-  if (!application) return;
-  const appCanvas = new AppCanvas(application, "1/11", "1/11")
+  const parent = document.createElement("div")
+  const appCanvas = new AppCanvas(parent)
   
   const components:AppComponent[] = [];
   const nodeCompMap = new Map<BuilderNode, AppComponent>();
 
   const MAX_W = 800, MAX_H = 600; // largest the app window should be
   const PAD = 20;
-  const YPAD = 40;
-  const XPAD = 4
 
   const visible = nodeCanvas.getNodes().filter(
     (n) => n.Component && n.Component.prototype instanceof VisualComponent
@@ -91,7 +88,6 @@ function build() {
     components.push(newComponent);
   });
 
-
   const connections:Connection[] = [];
   nodeCanvas.getConnections().forEach((nodeConnection: NodeConnection) => {
     const fromComp = nodeCompMap.get(nodeConnection.from);
@@ -102,13 +98,22 @@ function build() {
     connections.push( {from: fromComp, to: toComp} )
   })
 
+  appCanvas.setDims(appWidth,appHeight)
   appCanvas.setComponents(components)
   appCanvas.setConnections(connections);
 
-  if (buildWindow) buildWindow.close()
+  if (load) {
+    const application = document.getElementById("application");
+    if (!application) return;
+    
+    application.appendChild(appCanvas.parent);
+    if (buildWindow) buildWindow.close()
+    buildWindow = openApp(appCanvas.element, "TODO: App name", appCanvas.appWidth, appCanvas.appHeight)
+  }
 
-  buildWindow = openApp(appCanvas.element, "TODO: App name", appWidth + XPAD, appHeight + YPAD)
+  return appCanvas
 }
+
 const buildButton = new ButtonComponent(toolbarCanvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
 buildButton.element.addEventListener("click", () => { 
   build() }) 
@@ -116,6 +121,7 @@ buildButton.element.addEventListener("click", () => {
 
 // Save Button
 async function saveApp(name: string) {
+  build(false)
   const app = JSON.parse(JSON.stringify(nodeCanvas));   // runs Canvas.toJSON and each element's toJSON
   const path = await window.backend.call("save_app", { name, app });
   console.log("Saved to", path);

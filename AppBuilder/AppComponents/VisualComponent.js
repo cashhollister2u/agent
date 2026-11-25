@@ -29,12 +29,9 @@ export class VisualComponent extends AppComponent {
     }
 
     setPosition(x, y) {
-      // Keep the node inside the canvas; uses the drawn size so "100%" works too
-      const max_x = this.canvas.element.clientWidth - this.element.offsetWidth;
-      const max_y = this.canvas.element.clientHeight - this.element.offsetHeight;
-      this.x = Math.min(Math.max(0, x), Math.max(0, max_x));
-      this.y = Math.min(Math.max(0, y), Math.max(0, max_y));
-      this.element.style.left = `${this.x}px`;
-      this.element.style.top = `${this.y}px`;
-  }
+      this.x = x;
+      this.y = y;
+      this.element.style.left = `${x}px`;
+      this.element.style.top = `${y}px`;
+    }
 }
