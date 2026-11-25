@@ -1,4 +1,5 @@
 import { AppElement } from "../../Abstract/AppElement.js";
+import { StoredJSON } from "../../Abstract/StoredJSON.js";
 import { AppCanvas } from "./AppCanvas.js";
 
 export class AppComponent extends AppElement {
@@ -10,5 +11,16 @@ export class AppComponent extends AppElement {
     x:number, y:number, 
     width:number, height:number) {
     super(canvas, label, value, x, y, width, height) 
+  }
+
+  static fromJSON(json:StoredJSON, canvas:AppCanvas): AppComponent {
+    const Cls = this as unknown as new (...params: any[]) => AppComponent;
+    const appComponent = new Cls(canvas, json.label, json.value, json.x, json.y, json.width, json.height, json.args ?? [])
+    appComponent.setID(json.id);
+    return appComponent;
+  }
+
+  setID(id:string) {
+    this.id = id;
   }
 }

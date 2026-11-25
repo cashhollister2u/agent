@@ -71,6 +71,13 @@ export function DataElement<TBase extends ElementClass>(Base: TBase) {
         else if (!options?.run_only) this.setArg(from.id, value);
         this.run();
     }
+
+    toJSON(){
+      return {
+        ...super.toJSON(),       
+        args: this.args
+      };
+    }
   }
   return DataElement;
 }

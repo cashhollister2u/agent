@@ -9,7 +9,7 @@ export interface DataOptions {
 }
 
 export abstract class AppElement{
-    id: ReturnType<typeof crypto.randomUUID>;
+    id: string;
     element: HTMLElement;
     canvas: Canvas;
     defaultLabel:string;
@@ -52,6 +52,8 @@ export abstract class AppElement{
     
     run() {}
 
+    setID(id:string) {}
+
     setValue(newValue:unknown) {
         this.value = newValue;
     }
@@ -79,7 +81,14 @@ export abstract class AppElement{
     }
 
     toJSON() {
-        return { id: this.id, type: this.constructor.name, label: this.label.innerText, value: this.value,
-           x: this.x, y: this.y, width: this.width, height: this.height };
+        return { 
+            id: this.id, 
+            type: this.constructor.name, 
+            label: this.label.innerText, 
+            value: this.value,
+            x: this.x, 
+            y: this.y, 
+            width: this.width, 
+            height: this.height };
     }
 }

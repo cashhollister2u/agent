@@ -13,6 +13,7 @@ import { VisualComponent } from "./AppComponents/VisualComponent.js";
 import { ClearNode } from "./BuilderNodes/Nodes/ClearNode.js";
 import { InputPopup } from "./BuilderNodes/Popups/InputPopup.js";
 import { cleanError } from "./BuilderNodes/Popups/DataPopup.js";
+import type { StoredJSON } from "../Abstract/StoredJSON.js";
 
 
 // --- Wiring them together ---
@@ -115,14 +116,14 @@ function build(load=true) {
 }
 
 const buildButton = new ButtonComponent(toolbarCanvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
-buildButton.element.addEventListener("click", () => { 
-  build() }) 
+buildButton.element.addEventListener("click", () => { build() }) 
 
 
 // Save Button
 async function saveApp(name: string) {
-  build(false)
-  const app = JSON.parse(JSON.stringify(nodeCanvas));   // runs Canvas.toJSON and each element's toJSON
+  const appCanvas = build(false)
+  appCanvas?.setAppName(name);
+  const app = JSON.parse(JSON.stringify(appCanvas));  
   const path = await window.backend.call("save_app", { name, app });
   console.log("Saved to", path);
 }
@@ -139,3 +140,21 @@ saveButton.element.addEventListener("click", () => {
     }
   }, true, "Enter the app name:");
 });
+
+
+
+
+
+
+// Reads MyApps/<name>/app.json, rebuilds the app with its saved state and opens it
+async function loadApp(name:string) {
+  const json = await window.backend.call("load_app", { name }) as StoredJSON;
+  if (json.type !== "AppCanvas") throw new Error(`Unknown app object type: ${json.type}`);
+
+  const appCanvas = AppCanvas.fromJSON(json);
+
+  if (buildWindow) buildWindow.close();
+  buildWindow = openApp(appCanvas.element, appCanvas.appName, appCanvas.appWidth, appCanvas.appHeight);
+}
+
+loadApp("11").catch((err) => alert(cleanError(err)));
