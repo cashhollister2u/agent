@@ -14,14 +14,10 @@ export interface NodeConnection extends Connection{
 export type Point = { x: number; y: number };
 
 // Any node class (ButtonNode, DataNode, ...): its constructor picks its own AppComponent
-export type NodeClass = new (
-  label: string, canvas: NodeCanvas, color: string, x: number, y: number,
-) => BuilderNode;
+export type NodeClass = new (label: string, canvas: NodeCanvas, x: number, y: number) => BuilderNode;
 
-export class NodeCanvas extends Canvas {
+export class NodeCanvas extends Canvas<BuilderNode, NodeConnection> {
   svg: SVGSVGElement;
-  nodes: BuilderNode[];
-  connections: NodeConnection[];
 
   constructor(parent:HTMLElement, grid_column:string = "3 / 11", grid_row:string = "1 / 11") {
     super(parent, grid_column, grid_row)
@@ -29,8 +25,6 @@ export class NodeCanvas extends Canvas {
     this.svg = document.createElementNS(SVG_NS, "svg");
     this.element.appendChild(this.svg);
 
-    this.nodes = [];
-    this.connections = []
   }
 
   disconnect() { 
@@ -38,27 +32,19 @@ export class NodeCanvas extends Canvas {
     this.getNodes().forEach((node) => { node.stop() })
    }
 
-  getNodes() { return this.nodes;}
+  getNodes() { return this.appElements;}
 
   getConnections() { return this.connections; }
 
-  // Nodes feeding into this node's input port
-  inputsOf(node:BuilderNode) {
-    return this.connections.filter((c) => c.to === node).map((c) => c.from);
-  }
-
-  // Nodes this node's output port feeds into
-  outputsOf(node:BuilderNode) {
-    return this.connections.filter((c) => c.from === node).map((c) => c.to);
-  }
+  // inputsOf / outputsOf come from Canvas and already return BuilderNode[]
 
 
-  addNode(NodeType: NodeClass, label:string, color:string) {
+  addNode(NodeType: NodeClass, label:string) {
     // Stagger new nodes so they don't stack exactly on top of each other
-    const offset = (this.nodes.length % 10) * 20;
+    const offset = (this.appElements.length % 10) * 20;
     // Each node class passes its own AppComponent to BuilderNode, so none is given here
-    const newNode = new NodeType(label, this, color, 40 + offset, 40 + offset);
-    this.nodes.push(newNode);
+    const newNode = new NodeType(label, this, 40 + offset, 40 + offset);
+    this.appElements.push(newNode);
     return newNode;
   }
 
@@ -123,7 +109,7 @@ export class NodeCanvas extends Canvas {
       .filter((c) => c.from === node || c.to === node)
       .forEach((c) => this.removeConnection(c));
     node.element.remove();
-    this.nodes = this.nodes.filter((s) => s !== node);
+    this.appElements = this.appElements.filter((s) => s !== node);
   }
 
   updateConnection(connection:NodeConnection) {
@@ -141,6 +127,6 @@ export class NodeCanvas extends Canvas {
   }
 
   nodeForInput(element:Element) {
-    return this.nodes.find((s) => s.input === element);
+    return this.appElements.find((s) => s.input === element);
   }
 }

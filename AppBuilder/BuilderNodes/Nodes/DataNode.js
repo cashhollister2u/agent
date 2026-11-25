@@ -5,8 +5,8 @@ import { DataComponent } from "../../AppComponents/Components/DataComponent.js";
 
 
 export class DataNode extends DataElement(BuilderNode) {
-  constructor(label, canvas, color, x, y) {
-    super(label, "", DataComponent, canvas, color, x, y)
+  constructor(label, canvas, x, y) {
+    super(label, "", DataComponent, canvas, "#2ecc71", x, y)
     this.addInputPort();
     this.addOutputPort();
 

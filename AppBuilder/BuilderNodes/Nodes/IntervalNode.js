@@ -4,8 +4,8 @@ import { IntervalElement } from "../../../Abstract/Elements/IntervalElement.js";
 import { IntervalComponent } from "../../AppComponents/Components/IntervalComponent.js";
 
 export class IntervalNode extends IntervalElement(BuilderNode) {
-  constructor(label, canvas, color, x, y, args=[]) {
-    super(label, "", IntervalComponent, canvas, color, x, y)
+  constructor(label, canvas, x, y, args=[]) {
+    super(label, "", IntervalComponent, canvas, "#e7e73c", x, y)
     this.addOutputPort();
   }
 

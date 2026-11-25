@@ -23,19 +23,19 @@ const toolbarCanvas = new AppCanvas(appBuilder, "1 / 3", "1 / 11");
 let buildWindow: Window | null = null;
 
 const toolbar_options = [
-  { NodeType: ButtonNode,  label: "Button", color: "#4a3ce7", grid_row: 0 },
-  { NodeType: IntervalNode, label: "Interval", color: "#e7e73c", grid_row: 1 },
-  { NodeType: DataNode, label: "Data", color: "#2ecc71", grid_row: 2 },
-  { NodeType: DisplayNode, label: "Display", color: "#db3434", grid_row: 3 },
-  { NodeType: ClearNode, label: "Clear", color: "#2eccc1", grid_row: 4 },
+  { NodeType: ButtonNode,  label: "Button", grid_row: 0 },
+  { NodeType: IntervalNode, label: "Interval", grid_row: 1 },
+  { NodeType: DataNode, label: "Data", grid_row: 2 },
+  { NodeType: DisplayNode, label: "Display", grid_row: 3 },
+  { NodeType: ClearNode, label: "Clear", grid_row: 4 },
 ];
 
 const buttonHeight = 100;
 
 // Toolbar runs down the left two columns; canvas fills the rest
-toolbar_options.forEach(({ NodeType, label, color, grid_row }) => {
+toolbar_options.forEach(({ NodeType, label, grid_row }) => {
   const button = new ButtonComponent(toolbarCanvas, label, 0, buttonHeight*grid_row, "100%", buttonHeight);
-  button.element.addEventListener("click", () => nodeCanvas.addNode(NodeType, label, color));
+  button.element.addEventListener("click", () => nodeCanvas.addNode(NodeType, label));
 });
 
 function build() {

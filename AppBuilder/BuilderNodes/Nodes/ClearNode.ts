@@ -5,8 +5,8 @@ import { ClearComponent } from "../../AppComponents/Components/ClearComponent.js
 
 
 export class ClearNode extends ClearElement(BuilderNode) {
-  constructor(label:string, canvas:NodeCanvas, color:string, x:number, y:number) {
-    super(label, "", ClearComponent, canvas, color, x, y)
+  constructor(label:string, canvas:NodeCanvas, x:number, y:number) {
+    super(label, "", ClearComponent, canvas, "#2eccc1", x, y)
     this.addInputPort();
     this.addOutputPort();
   }

@@ -77,4 +77,9 @@ export abstract class AppElement{
     getOutput(): unknown {
         return this.value;
     }
+
+    toJSON() {
+        return { id: this.id, type: this.constructor.name, label: this.label.innerText, value: this.value,
+           x: this.x, y: this.y, width: this.width, height: this.height };
+    }
 }
