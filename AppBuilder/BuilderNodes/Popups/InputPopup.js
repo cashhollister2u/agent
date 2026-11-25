@@ -3,11 +3,12 @@ import { Popup } from "../Popup.js";
 
 // Popup with a single text field
 export class InputPopup extends Popup {
-  constructor(label, value, on_save){
-    super("Assign Button Label/Value", { label, value }, on_save)
+  constructor(label, value, on_save, label_only=false, desc="Assign Button Label/Value"){
+    super(desc, { label, value, label_only }, on_save)
   }
 
-  buildContent({ label, value }) {
+  buildContent({ label, value, label_only }) {
+    this.label_only = label_only;
     this.content = document.createElement("div");
     this.content.classList.add("popup_content");
 
@@ -15,12 +16,14 @@ export class InputPopup extends Popup {
     this.labelInput.type = "text";
     this.labelInput.value = label;
 
-    this.valueInput = document.createElement("input");
-    this.valueInput.type = "text";
-    this.valueInput.value = value;
+    this.content.append(this.labelInput)
 
-    this.content.append(this.labelInput, this.valueInput)
-
+    if (!label_only) {
+      this.valueInput = document.createElement("input");
+      this.valueInput.type = "text";
+      this.valueInput.value = value;
+      this.content.append(this.valueInput)
+    }
     return this.content;
   }
 
@@ -29,7 +32,7 @@ export class InputPopup extends Popup {
   }
 
   getValue() {
-    return this.valueInput.value.trim();
+    return this.label_only ? this.value.value : this.valueInput.value.trim();
   }
 
   // Save button: sends both fields instead of getValue() alone
@@ -39,7 +42,8 @@ export class InputPopup extends Popup {
   }
 
   focus() {
-    this.valueInput.focus();
-    this.valueInput.select();
+    const field = this.label_only ? this.labelInput : this.valueInput;
+    field.focus();
+    field.select();
   }
 }

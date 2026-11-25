@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "type": "NodeCanvas",
+  "elements": [
+    {
+      "id": "ae43db17-7b2c-48fe-a3f4-edf79b0cf4d4",
+      "type": "ButtonNode",
+      "label": "1",
+      "value": "1",
+      "x": 40,
+      "y": 40,
+      "width": 90,
+      "height": 90
+    },
+    {
+      "id": "f328671a-3481-4cc4-9f19-81ed2c52deb6",
+      "type": "DataNode",
+      "label": "Data",
+      "value": "def passthrough(args):\n    return args\n",
+      "x": 210.83984375,
+      "y": 46.9609375,
+      "width": 90,
+      "height": 90
+    },
+    {
+      "id": "10133487-1471-4b85-a92f-f0586cf335c7",
+      "type": "DisplayNode",
+      "label": "[\"1\",\"1\",\"1\"]",
+      "value": [
+        "1",
+        "1",
+        "1"
+      ],
+      "x": 378.6640625,
+      "y": 27.2734375,
+      "width": 90,
+      "height": 90
+    }
+  ],
+  "connections": [
+    {
+      "from": "ae43db17-7b2c-48fe-a3f4-edf79b0cf4d4",
+      "to": "f328671a-3481-4cc4-9f19-81ed2c52deb6"
+    },
+    {
+      "from": "f328671a-3481-4cc4-9f19-81ed2c52deb6",
+      "to": "10133487-1471-4b85-a92f-f0586cf335c7"
+    }
+  ]
+}

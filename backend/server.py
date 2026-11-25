@@ -9,21 +9,14 @@ import ast
 import contextlib
 import json
 import sys
-import time
 
+
+from save_app import save_app, load_app, list_apps
 from chat import chat
 
 
 def ping(params):
     return "pong"
-
-
-def add(params):
-    return params["a"] + params["b"]
-
-
-def server_time(params):
-    return time.strftime("%Y-%m-%d %H:%M:%S")
 
 
 def load_function(code):
@@ -76,8 +69,9 @@ def check_function(params):
 METHODS = {
     "ping": ping,
     "chat": chat,
-    "add": add,
-    "time": server_time,
+    "save_app": save_app,
+    "load_app": load_app,
+    "list_apps": list_apps,
     "run_function": run_function,
     "check_function": check_function,
 }

@@ -11,6 +11,8 @@ import { AppComponent } from "./AppComponents/AppComponent.js";
 import { openApp } from "../MyApps/openApp.js";
 import { VisualComponent } from "./AppComponents/VisualComponent.js";
 import { ClearNode } from "./BuilderNodes/Nodes/ClearNode.js";
+import { InputPopup } from "./BuilderNodes/Popups/InputPopup.js";
+import { cleanError } from "./BuilderNodes/Popups/DataPopup.js";
 
 
 // --- Wiring them together ---
@@ -34,10 +36,12 @@ const buttonHeight = 100;
 
 // Toolbar runs down the left two columns; canvas fills the rest
 toolbar_options.forEach(({ NodeType, label, grid_row }) => {
-  const button = new ButtonComponent(toolbarCanvas, label, 0, buttonHeight*grid_row, "100%", buttonHeight);
+  const button = new ButtonComponent(toolbarCanvas, label, "", 0, buttonHeight*grid_row, "100%", buttonHeight);
   button.element.addEventListener("click", () => nodeCanvas.addNode(NodeType, label));
 });
 
+
+// Build Button
 function build() {
   if (nodeCanvas.getNodes().length == 0) return;
 
@@ -108,3 +112,24 @@ function build() {
 const buildButton = new ButtonComponent(toolbarCanvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
 buildButton.element.addEventListener("click", () => { 
   build() }) 
+
+
+// Save Button
+async function saveApp(name: string) {
+  const app = JSON.parse(JSON.stringify(nodeCanvas));   // runs Canvas.toJSON and each element's toJSON
+  const path = await window.backend.call("save_app", { name, app });
+  console.log("Saved to", path);
+}
+
+const saveButton = new ButtonComponent(toolbarCanvas, "Save", "", 0,
+  buttonHeight * (toolbar_options.length + 1), "100%", buttonHeight);
+
+saveButton.element.addEventListener("click", () => {
+  new InputPopup("Type app name...", "", async (name: string) => {
+    try {
+      await saveApp(name.trim());
+    } catch (err) {
+      alert(cleanError(err));  
+    }
+  }, true, "Enter the app name:");
+});
