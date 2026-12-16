@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const readline = require('readline');
@@ -58,11 +58,18 @@ function createWindow(width = 800, height = 600) {
 
 app.whenReady().then(async () => {
   startBackend();
+  // server.py builds VectorDatabase (loads the weights) before it starts reading requests,
+  // so this ping only answers once the weights are loaded
+  try {
+    console.log(await callBackend("ping", {}));
+  } catch (err) {
+    dialog.showErrorBox("Backend failed to start", String(err));
+    app.quit();
+    return;
+  }
   // createWindow().loadFile('chat/index.html');
   // openApp('clock');
   createWindow(1200, 900).loadFile('AppBuilder/index.html');
-  let response = await callBackend("ping",{})
-  console.log(response)
 });
 
 app.on('window-all-closed', () => app.quit());
