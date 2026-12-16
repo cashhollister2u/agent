@@ -45,9 +45,7 @@ def chat(params):
     The UI's history already ends with the latest user message; fall back to
     `message` alone if no history was sent.
     """
-    ### Todo
-    # history = params.get("history") or [{"role": "user", "content": params["message"]}]
-    history = [{"role": "user", "content": params["message"]}]
+    history = params.get("history") or [{"role": "user", "content": params["message"]}]
     messages = [{"role": "system", "content": SYSTEM_PROMPT}] + [
         {"role": m["role"], "content": m["content"]} for m in history
     ]
@@ -56,5 +54,12 @@ def chat(params):
         "model": params.get("model") or OLLAMA_MODEL,
         "messages": messages,
         "stream": False,
+        "think": False,          # skip the reasoning step: the biggest speedup for qwen3/qwen3.5
+        "keep_alive": "30m",     # keep the model loaded between requests
+        "options": {
+            "temperature": 0.2,  # more predictable code, less rambling
+            "num_predict": 512,  # hard cap on reply length (tokens)
+            "num_ctx": 4096,     # smaller context window = faster prompt processing, less memory
+        },
     })
     return data["message"]["content"]

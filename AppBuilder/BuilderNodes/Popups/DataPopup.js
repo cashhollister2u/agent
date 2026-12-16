@@ -30,6 +30,20 @@ export class DataPopup extends Popup {
     this.testResult.innerText = "";
 
     // Arguments for the test run only; not saved with the function
+    this.askAI = document.createElement("input");
+    this.askAI.type = "text";
+    this.askAI.placeholder = 'Ask AI to generate a function.';
+
+    this.aiBtn = document.createElement("button");
+    this.aiBtn.innerText = "Send";
+    this.aiBtn.addEventListener("click", () => this.chat());
+
+    const AiOptions = document.createElement("div");
+    AiOptions.classList.add("popup_buttons", "popup_test_row");
+    AiOptions.append(this.askAI, this.aiBtn)
+    // AiOptions.append(this.aiBtn)
+
+    // Arguments for the test run only; not saved with the function
     this.testParams = document.createElement("input");
     this.testParams.type = "text";
     this.testParams.placeholder = 'Test parameters (Python), e.g. 2, "hi", [1, 2]';
@@ -39,13 +53,43 @@ export class DataPopup extends Popup {
     this.testBtn.addEventListener("click", () => this.runTest());
 
     // Popup only adds what buildContent returns, so wrap both elements
-    const buttons = document.createElement("div");
-    buttons.classList.add("popup_buttons", "popup_test_row");
-    buttons.append(this.testParams, this.testBtn)
+    const testOptions = document.createElement("div");
+    testOptions.classList.add("popup_buttons", "popup_test_row");
+    testOptions.append(this.testParams, this.testBtn)
+    // testOptions.append(this.testBtn)
+
     const content = document.createElement("div");
     content.classList.add("popup_content");
-    content.append(this.labelInput, this.input, this.testResult, buttons);
+    content.append(this.labelInput, this.input, this.testResult, AiOptions, testOptions);
     return content;
+  }
+
+  async chat() {
+    const request = this.askAI.value.trim();
+    if (!request) return;
+    const original = this.input.value;
+    let context = ""
+
+    // if (this.labelInput.value != "Data")
+    //   context = await window.backend.call("retrieve_context", { query:this.labelInput.value, k:1});
+
+    // console.log("context", context)
+
+    const history = [
+      { role: "system", content: "You generate Python functions. Reply with only the function code. Every function definition should have 'args' as a parameter. No explanation and no markdown fences." },
+      // { role: "system", content: `Example function: ${context}`},
+      { role: "user", content: `Current code:\n${original}\n\nRewrite or replace it to do this: ${request}` },
+    ];
+
+    this.askAI.value = "";
+    this.input.value = "Thinking...";
+    try {
+      const reply = await window.backend.call("chat", { history });
+      this.input.value = reply.replace(/^```\w*\n?|```\s*$/g, "").trim();
+    } catch (err) {
+      this.input.value = original;            
+      this.testResult.innerText = cleanError(err);
+    }
   }
 
   // Sends the code and the typed parameters to Python and shows the result
