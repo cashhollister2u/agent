@@ -157,4 +157,4 @@ async function loadApp(name:string) {
   buildWindow = openApp(appCanvas.element, appCanvas.appName, appCanvas.appWidth, appCanvas.appHeight);
 }
 
-loadApp("11").catch((err) => alert(cleanError(err)));
+// loadApp("Clock").catch((err) => alert(cleanError(err)));

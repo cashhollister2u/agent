@@ -12,8 +12,22 @@ import sys
 
 
 from save_app import save_app, load_app, list_apps
-from chat import chat
+from chat import chat, VectorDatabase
 
+vector_db = VectorDatabase()
+
+# def retrieve_context(params):
+#     query = params.get("query", None)
+#     k = params.get("k", 1)
+#     if not query:
+#         return ""
+#     ids = vector_db.retrieve_document_ids(query,k)
+#     k_ids = [d['doc_id'][:1000] for d in ids]
+
+#     k_docs = [vector_db.get_document(doc_id) for doc_id in k_ids]
+
+
+#     return "\n".join(k_docs)
 
 def ping(params):
     return "pong"
@@ -58,7 +72,6 @@ def run_function(params):
     except (TypeError, ValueError):
         return repr(result)  # sets, objects, etc. come back as text
 
-
 def check_function(params):
     """Validates code without running the function; used when saving."""
     with contextlib.redirect_stdout(sys.stderr):
@@ -69,6 +82,7 @@ def check_function(params):
 METHODS = {
     "ping": ping,
     "chat": chat,
+    # "retrieve_context": retrieve_context,
     "save_app": save_app,
     "load_app": load_app,
     "list_apps": list_apps,
