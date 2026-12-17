@@ -14,7 +14,7 @@ import sys
 from save_app import save_app, load_app, list_apps
 from chat import chat, VectorDatabase
 
-vector_db = VectorDatabase()
+# vector_db = VectorDatabase()
 
 # def retrieve_context(params):
 #     query = params.get("query", None)
