@@ -1,5 +1,4 @@
 import { Canvas } from "./Canvas.js"
-import { StoredJSON } from "./StoredJSON.js";
 
 export type ElementClass = abstract new (...params: any[]) => AppElement;
 
@@ -91,12 +90,5 @@ export abstract class AppElement{
             y: this.y, 
             width: this.width, 
             height: this.height };
-    }
-
-    static fromJSON(json:StoredJSON, canvas:Canvas): AppElement {
-      const Cls = this as unknown as new (...params: any[]) => AppElement;
-      const appComponent = new Cls(canvas, json.label, json.value, json.x, json.y, json.width, json.height, json.args ?? [])
-      appComponent.setID(json.id);
-      return appComponent;
     }
 }

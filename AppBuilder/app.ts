@@ -176,5 +176,5 @@ async function loadNodes(appCanvas:AppCanvas) {
 
 
 // For Testing
-// const clockCanvas = await loadApp("Clock").catch((err) => alert(cleanError(err))) as AppCanvas;
-// loadNodes(clockCanvas).catch((err) => alert(cleanError(err)));
+const clockCanvas = await loadApp("Clock").catch((err) => alert(cleanError(err))) as AppCanvas;
+loadNodes(clockCanvas).catch((err) => alert(cleanError(err)));
