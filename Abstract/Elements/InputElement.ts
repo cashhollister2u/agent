@@ -1,5 +1,7 @@
 // abstract_class/InputElement.ts
-import type { ElementClass } from "../AppElement.js";
+import { AppCanvas } from "../../AppBuilder/AppComponents/AppCanvas.js";
+import type { AppElement, ElementClass } from "../AppElement.js";
+import { StoredJSON } from "../StoredJSON.js";
 
 
 export function InputElement<TBase extends ElementClass>(Base: TBase) {
@@ -13,7 +15,6 @@ export function InputElement<TBase extends ElementClass>(Base: TBase) {
     onClick() {
       this.updateConnections(this.value)
     }
-
   }
   return InputElement;
 }

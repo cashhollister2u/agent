@@ -4,6 +4,7 @@ import { AppComponent } from "../AppComponents/AppComponent.js";
 import { ContextMenu } from "./Popups/ContextMenu.js";
 import { NodeCanvas } from "./NodeCanvas.js";
 import { AppElement } from "../../Abstract/AppElement.js"
+import { StoredJSON } from "../../Abstract/StoredJSON.js";
 
 const NODE_SIZE = 90; // starting width/height of a new node
 const MIN_SIZE = 50; // smallest a node can be resized to
@@ -212,5 +213,14 @@ export class BuilderNode extends AppElement {
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+  }
+  
+  static fromJSON(json: StoredJSON, canvas: NodeCanvas): BuilderNode {
+    const Cls = this as unknown as new (label: string, canvas: NodeCanvas, x: number, y: number) => BuilderNode;
+    const node = new Cls(json.label, canvas, json.x, json.y);
+    node.id = json.id;
+    node.setValue(json.value);
+    node.setSize(json.width, json.height);
+    return node;
   }
 }

@@ -3,8 +3,7 @@ import { NodeCanvas, NodeConnection } from "./BuilderNodes/NodeCanvas.js";
 import { ButtonNode } from "./BuilderNodes/Nodes/ButtonNode.js";
 import { DataNode } from "./BuilderNodes/Nodes/DataNode.js";
 import { DisplayNode } from "./BuilderNodes/Nodes/DisplayNode.js";
-import { AppCanvas } from "./AppComponents/AppCanvas.js";
-import { Connection } from "../Abstract/Canvas.js";
+import { AppCanvas, CompConnection } from "./AppComponents/AppCanvas.js";
 import { IntervalNode } from "./BuilderNodes/Nodes/IntervalNode.js";
 import { BuilderNode } from "./BuilderNodes/BuilderNode.js";
 import { AppComponent } from "./AppComponents/AppComponent.js";
@@ -13,13 +12,13 @@ import { VisualComponent } from "./AppComponents/VisualComponent.js";
 import { ClearNode } from "./BuilderNodes/Nodes/ClearNode.js";
 import { InputPopup } from "./BuilderNodes/Popups/InputPopup.js";
 import { cleanError } from "./BuilderNodes/Popups/DataPopup.js";
-import type { StoredJSON } from "../Abstract/StoredJSON.js";
+import type { SavedApp } from "../Abstract/StoredJSON.js";
 
 
 // --- Wiring them together ---
 const appBuilder = document.getElementById("application");
 if (!appBuilder) throw new Error('No element with id "application" in index.html');
-const nodeCanvas = new NodeCanvas(appBuilder, "3 / 11", "1 / 11");
+let nodeCanvas = new NodeCanvas(appBuilder, "3 / 11", "1 / 11");
 const toolbarCanvas = new AppCanvas(appBuilder, "1 / 3", "1 / 11");
 
 // --- Built App --- 
@@ -89,8 +88,8 @@ function build(load=true) {
     components.push(newComponent);
   });
 
-  const connections:Connection[] = [];
-  nodeCanvas.getConnections().forEach((nodeConnection: NodeConnection) => {
+  const connections:CompConnection[] = [];
+  nodeCanvas.getNodeConnections().forEach((nodeConnection: NodeConnection) => {
     const fromComp = nodeCompMap.get(nodeConnection.from);
     const toComp = nodeCompMap.get(nodeConnection.to);
     if (!fromComp || !toComp) return;
@@ -101,7 +100,7 @@ function build(load=true) {
 
   appCanvas.setDims(appWidth,appHeight)
   appCanvas.setComponents(components)
-  appCanvas.setConnections(connections);
+  appCanvas.setCompConnections(connections);
 
   if (load) {
     const application = document.getElementById("application");
@@ -122,8 +121,9 @@ buildButton.element.addEventListener("click", () => { build() })
 // Save Button
 async function saveApp(name: string) {
   const appCanvas = build(false)
+  appCanvas?.setNodeCanvas(nodeCanvas)
   appCanvas?.setAppName(name);
-  const app = JSON.parse(JSON.stringify(appCanvas));  
+  const app = JSON.parse(JSON.stringify({ nodes: nodeCanvas.getNodes(), app:appCanvas }));  
   const path = await window.backend.call("save_app", { name, app });
   console.log("Saved to", path);
 }
@@ -146,15 +146,33 @@ saveButton.element.addEventListener("click", () => {
 
 
 
+
+
+
 // Reads MyApps/<name>/app.json, rebuilds the app with its saved state and opens it
-async function loadApp(name:string) {
-  const json = await window.backend.call("load_app", { name }) as StoredJSON;
+async function loadApp(name:string, appBuilder:HTMLElement|null) {
+  const saved = await window.backend.call("load_app", { name }) as SavedApp;
+  const json = saved.app
+
   if (json.type !== "AppCanvas") throw new Error(`Unknown app object type: ${json.type}`);
 
-  const appCanvas = AppCanvas.fromJSON(json);
+  const appCanvas = AppCanvas.fromJSON(json, appBuilder);
 
   if (buildWindow) buildWindow.close();
   buildWindow = openApp(appCanvas.element, appCanvas.appName, appCanvas.appWidth, appCanvas.appHeight);
+  return appCanvas
 }
 
-// loadApp("Clock").catch((err) => alert(cleanError(err)));
+
+async function loadNodes(name:string) {
+  const appCanvas = await loadApp(name, appBuilder);
+
+  nodeCanvas.disconnect()
+  if (!appCanvas) return;
+  nodeCanvas = appCanvas.getNodeCanvas() as NodeCanvas;
+}
+
+
+// For Testing
+loadApp("Clock", null).catch((err) => alert(cleanError(err)));
+loadNodes("Clock").catch((err) => alert(cleanError(err)));

@@ -1,23 +1,26 @@
 import { BuilderNode } from "./BuilderNode.js";
 import { DisplayNode } from "./Nodes/DisplayNode.js";
-import { Canvas, Connection } from "../../Abstract/Canvas.js";
+import { Canvas } from "../../Abstract/Canvas.js";
+
 
 // Canvas that holds draggable nodes and the lines connecting them
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-export interface NodeConnection extends Connection{
+export type Point = { x: number; y: number };
+
+export interface NodeConnection {
   from: BuilderNode;
   to: BuilderNode;
   path: SVGPathElement;
 }
 
-export type Point = { x: number; y: number };
-
 // Any node class (ButtonNode, DataNode, ...): its constructor picks its own AppComponent
 export type NodeClass = new (label: string, canvas: NodeCanvas, x: number, y: number) => BuilderNode;
 
-export class NodeCanvas extends Canvas<BuilderNode, NodeConnection> {
+export class NodeCanvas extends Canvas {
   svg: SVGSVGElement;
+  nodes: BuilderNode[];
+  connections: NodeConnection[];
 
   constructor(parent:HTMLElement, grid_column:string = "3 / 11", grid_row:string = "1 / 11") {
     super(parent, grid_column, grid_row)
@@ -25,26 +28,31 @@ export class NodeCanvas extends Canvas<BuilderNode, NodeConnection> {
     this.svg = document.createElementNS(SVG_NS, "svg");
     this.element.appendChild(this.svg);
 
+    this.nodes = [];
+    this.connections = [];
   }
+  
+  setNodes(nodes:BuilderNode[]) { this.nodes = nodes; }
+
+  setNodeConnections(connections:NodeConnection[]){
+    this.connections = connections;
+  }
+
+  getNodeConnections() { return this.connections; }
+
+  getNodes() { return this.nodes; }
 
   disconnect() { 
     this.element.remove();
-    this.getNodes().forEach((node) => { node.stop() })
+    this.getNodes().forEach((node:BuilderNode) => { node.stop() })
    }
-
-  getNodes() { return this.appElements;}
-
-  getConnections() { return this.connections; }
-
-  // inputsOf / outputsOf come from Canvas and already return BuilderNode[]
-
 
   addNode(NodeType: NodeClass, label:string) {
     // Stagger new nodes so they don't stack exactly on top of each other
-    const offset = (this.appElements.length % 10) * 20;
+    const offset = (this.nodes.length % 10) * 20;
     // Each node class passes its own AppComponent to BuilderNode, so none is given here
     const newNode = new NodeType(label, this, 40 + offset, 40 + offset);
-    this.appElements.push(newNode);
+    this.nodes.push(newNode);
     return newNode;
   }
 
@@ -80,7 +88,7 @@ export class NodeCanvas extends Canvas<BuilderNode, NodeConnection> {
 
     // Display nodes only allow for 1 input connection 
     if (to instanceof DisplayNode) {
-      const existingConnections = this.inputsOf(to)
+      const existingConnections = this.inputsOf(to) 
       if (existingConnections.length > 0)
         return
     }
@@ -109,7 +117,7 @@ export class NodeCanvas extends Canvas<BuilderNode, NodeConnection> {
       .filter((c) => c.from === node || c.to === node)
       .forEach((c) => this.removeConnection(c));
     node.element.remove();
-    this.appElements = this.appElements.filter((s) => s !== node);
+    this.nodes = this.nodes.filter((s) => s !== node);
   }
 
   updateConnection(connection:NodeConnection) {
@@ -127,6 +135,6 @@ export class NodeCanvas extends Canvas<BuilderNode, NodeConnection> {
   }
 
   nodeForInput(element:Element) {
-    return this.appElements.find((s) => s.input === element);
+    return this.nodes.find((s) => s.input === element);
   }
 }
