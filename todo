@@ -1,8 +1,1 @@
-refactor the app comps and nodes into shared classes to remove redundancy
-address the inf args collected by data nodes and data functions 
-add in ai integration
-    - auto complete
-    - llm guided coding for funcitons
-        - information retrieval process utilized in the demo file
-
 

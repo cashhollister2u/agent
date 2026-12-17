@@ -22,8 +22,8 @@ export class NodeCanvas extends Canvas {
   nodes: BuilderNode[];
   connections: NodeConnection[];
 
-  constructor(parent:HTMLElement, grid_column:string = "3 / 11", grid_row:string = "1 / 11") {
-    super(parent, grid_column, grid_row)
+  constructor(grid_column:string = "3 / 11", grid_row:string = "1 / 11") {
+    super(grid_column, grid_row)
     this.element.classList.add("node_canvas");
     this.svg = document.createElementNS(SVG_NS, "svg");
     this.element.appendChild(this.svg);
@@ -42,8 +42,14 @@ export class NodeCanvas extends Canvas {
 
   getNodes() { return this.nodes; }
 
+  connect(parent:HTMLElement) {
+    super.connect(parent);
+    this.nodes.forEach((n) => n.setPosition(n.x, n.y));
+    this.connections.forEach((c) => this.updateConnection(c));
+  }
+
   disconnect() { 
-    this.element.remove();
+    super.disconnect()
     this.getNodes().forEach((node:BuilderNode) => { node.stop() })
    }
 
@@ -83,7 +89,7 @@ export class NodeCanvas extends Canvas {
     path.setAttribute("d", `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`);
   }
 
-  connect(from:BuilderNode, to:BuilderNode) {
+  connectNodes(from:BuilderNode, to:BuilderNode) {
     if (from === to) return;
 
     // Display nodes only allow for 1 input connection 

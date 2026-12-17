@@ -18,8 +18,8 @@ export class AppCanvas extends Canvas {
   components: AppComponent[];
 
 
-  constructor(parent:HTMLElement, grid_column:string = "1 / 11", grid_row:string = "1 / 11") {
-    super(parent, grid_column, grid_row)
+  constructor(grid_column:string = "1 / 11", grid_row:string = "1 / 11") {
+    super(grid_column, grid_row)
     this.element.style.position = "relative";
     this.appWidth = 0;
     this.appHeight = 0;
@@ -30,8 +30,6 @@ export class AppCanvas extends Canvas {
   setID(id:ReturnType<typeof crypto.randomUUID>) {
     this.id = id;
   }
-  
-  disconnect() { this.element.remove(); }
   
   setDims(appWidth:number, appHeight:number) {
     this.appWidth = appWidth + this.XPAD
@@ -70,8 +68,8 @@ export class AppCanvas extends Canvas {
     };
   }
 
-  static fromJSON(json:StoredJSON, appBuilder:HTMLElement|null=null): AppCanvas {
-    const appCanvas = new AppCanvas(document.createElement("div"))
+  static fromJSON(json:StoredJSON): AppCanvas {
+    const appCanvas = new AppCanvas()
     appCanvas.setID(json.id)
     appCanvas.setAppName(json.label)
     appCanvas.appWidth = json.width
@@ -93,10 +91,7 @@ export class AppCanvas extends Canvas {
       if (fromComp && toComp) connections.push({ from: fromComp, to: toComp });
     })
 
-    let nodeCanvas = new NodeCanvas(document.createElement("div"), "3 / 11", "1 / 11")
-    if (appBuilder)
-      nodeCanvas = new NodeCanvas(appBuilder, "3 / 11", "1 / 11");
-    
+    let nodeCanvas = new NodeCanvas("3 / 11", "1 / 11")    
 
     const NodeById = new Map<string, BuilderNode>();
     json.nodes.forEach((elementJSON:StoredJSON) => {
@@ -110,7 +105,7 @@ export class AppCanvas extends Canvas {
     json.nodeConnections.forEach(({ from, to }) => {
       const fromNode = NodeById.get(from);
       const toNode = NodeById.get(to);
-      if (fromNode && toNode) nodeCanvas.connect(fromNode, toNode);
+      if (fromNode && toNode) nodeCanvas.connectNodes(fromNode, toNode);
     })
 
     appCanvas.setNodeCanvas(nodeCanvas)

@@ -7,21 +7,29 @@ export interface Connection<E extends AppElement = AppElement> {
 }
 export abstract class Canvas<E extends AppElement = AppElement, C extends Connection<E> = Connection<E>> {
   id: string;
-  parent: HTMLElement;
+  parent: HTMLElement | undefined;
   appName: string;
   element: HTMLDivElement;
   connections: C[];
 
-  constructor(parent: HTMLElement, grid_column: string, grid_row: string) {
+  constructor(grid_column: string, grid_row: string) {
     this.id = crypto.randomUUID();
-    this.parent = parent;
+    this.parent = undefined;
     this.appName = "Untitled";
     this.element = document.createElement("div");
     this.element.style.gridColumn = grid_column;
     this.element.style.gridRow = grid_row;
-    parent.appendChild(this.element);
 
     this.connections = [];
+  }
+
+  connect(parent:HTMLElement) {
+    this.parent = parent;
+    this.parent.appendChild(this.element)
+  }
+
+  disconnect() { 
+      this.element.remove();
   }
 
   setAppName(name:string) {

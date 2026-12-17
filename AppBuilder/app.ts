@@ -18,8 +18,11 @@ import type { SavedApp } from "../Abstract/StoredJSON.js";
 // --- Wiring them together ---
 const appBuilder = document.getElementById("application");
 if (!appBuilder) throw new Error('No element with id "application" in index.html');
-let nodeCanvas = new NodeCanvas(appBuilder, "3 / 11", "1 / 11");
-const toolbarCanvas = new AppCanvas(appBuilder, "1 / 3", "1 / 11");
+let nodeCanvas = new NodeCanvas("3 / 11", "1 / 11");
+const toolbarCanvas = new AppCanvas("1 / 3", "1 / 11");
+
+nodeCanvas.connect(appBuilder)
+toolbarCanvas.connect(appBuilder)
 
 // --- Built App --- 
 let buildWindow: Window | null = null;
@@ -45,8 +48,7 @@ toolbar_options.forEach(({ NodeType, label, grid_row }) => {
 function build(load=true) {
   if (nodeCanvas.getNodes().length == 0) return;
 
-  const parent = document.createElement("div")
-  const appCanvas = new AppCanvas(parent)
+  const appCanvas = new AppCanvas()
   
   const components:AppComponent[] = [];
   const nodeCompMap = new Map<BuilderNode, AppComponent>();
@@ -106,7 +108,8 @@ function build(load=true) {
     const application = document.getElementById("application");
     if (!application) return;
     
-    application.appendChild(appCanvas.parent);
+    appCanvas.connect(application)
+
     if (buildWindow) buildWindow.close()
     buildWindow = openApp(appCanvas.element, "TODO: App name", appCanvas.appWidth, appCanvas.appHeight)
   }
@@ -150,13 +153,13 @@ saveButton.element.addEventListener("click", () => {
 
 
 // Reads MyApps/<name>/app.json, rebuilds the app with its saved state and opens it
-async function loadApp(name:string, appBuilder:HTMLElement|null) {
+async function loadApp(name:string){
   const saved = await window.backend.call("load_app", { name }) as SavedApp;
   const json = saved.app
 
   if (json.type !== "AppCanvas") throw new Error(`Unknown app object type: ${json.type}`);
 
-  const appCanvas = AppCanvas.fromJSON(json, appBuilder);
+  const appCanvas = AppCanvas.fromJSON(json);
 
   if (buildWindow) buildWindow.close();
   buildWindow = openApp(appCanvas.element, appCanvas.appName, appCanvas.appWidth, appCanvas.appHeight);
@@ -164,15 +167,14 @@ async function loadApp(name:string, appBuilder:HTMLElement|null) {
 }
 
 
-async function loadNodes(name:string) {
-  const appCanvas = await loadApp(name, appBuilder);
-
+async function loadNodes(appCanvas:AppCanvas) {
   nodeCanvas.disconnect()
-  if (!appCanvas) return;
   nodeCanvas = appCanvas.getNodeCanvas() as NodeCanvas;
+  if (!appBuilder) return;
+  nodeCanvas.connect(appBuilder)
 }
 
 
 // For Testing
-loadApp("Clock", null).catch((err) => alert(cleanError(err)));
-loadNodes("Clock").catch((err) => alert(cleanError(err)));
+// const clockCanvas = await loadApp("Clock").catch((err) => alert(cleanError(err))) as AppCanvas;
+// loadNodes(clockCanvas).catch((err) => alert(cleanError(err)));

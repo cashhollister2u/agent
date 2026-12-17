@@ -99,11 +99,13 @@ export class BuilderNode extends AppElement {
   }
 
   setPosition(x:number, y:number) {
-    // Keep the node inside the canvas
-    const max_x = this.canvas.element.clientWidth - this.width;
-    const max_y = this.canvas.element.clientHeight - this.height;
-    this.x = Math.min(Math.max(0, x), Math.max(0, max_x));
-    this.y = Math.min(Math.max(0, y), Math.max(0, max_y));
+    const el = this.canvas.element;
+    if (el.isConnected && el.clientWidth > 0) {
+      x = Math.min(Math.max(0, x), Math.max(0, el.clientWidth - this.width));
+      y = Math.min(Math.max(0, y), Math.max(0, el.clientHeight - this.height));
+    }
+    this.x = x;
+    this.y = y;
     this.element.style.left = `${this.x}px`;
     this.element.style.top = `${this.y}px`;
   }
@@ -207,7 +209,7 @@ export class BuilderNode extends AppElement {
       if (!hovered) { return; }
       const targetNode = hovered && canvas.nodeForInput(hovered);
       setHovered(null);
-      if (targetNode) canvas.connect(this, targetNode);
+      if (targetNode) canvas.connectNodes(this, targetNode);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
     };
