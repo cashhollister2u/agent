@@ -18,7 +18,7 @@ export function InputElement<TBase extends ElementClass>(Base: TBase) {
     constructor(...params: any[]) {
         super(...params)
         this.options = {clear_args: false, append_args:true, run_only:false}
-        this.value = this.autoType(this.value as string)
+        this.value = this.autoType(this.value)
     }
     
     onClick() {
@@ -26,12 +26,12 @@ export function InputElement<TBase extends ElementClass>(Base: TBase) {
     }
 
     setValue(newValue:unknown) {
-        this.value = this.autoType(newValue as string);
+        this.value = this.autoType(newValue);
     }
 
     
 
-    autoType(value: string): AutoTyped {
+    autoType(value: unknown): AutoTyped {
       /**
        * Converts a string to the type its contents look like.
        *
@@ -51,6 +51,9 @@ export function InputElement<TBase extends ElementClass>(Base: TBase) {
        * Whitespace around the value is ignored when detecting the type. An empty or
        * whitespace-only string comes back as it was.
       */
+      // Already typed (e.g. a node's value copied into a component on build/save, or a loaded JSON value)
+      if (typeof value !== "string") return value as AutoTyped;
+
       const trimmed = value.trim();
       if (trimmed === "") return value;
 
