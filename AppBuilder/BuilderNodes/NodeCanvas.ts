@@ -1,6 +1,7 @@
 import { BuilderNode } from "./BuilderNode.js";
 import { DisplayNode } from "./Nodes/DisplayNode.js";
 import { Canvas } from "../../Abstract/Canvas.js";
+import { ElementJSON, NodeCanvasJSON, STOREABLE_ELEMENT } from "../../Abstract/StoredJSON.js";
 
 
 // Canvas that holds draggable nodes and the lines connecting them
@@ -143,4 +144,32 @@ export class NodeCanvas extends Canvas {
   nodeForInput(element:Element) {
     return this.nodes.find((s) => s.input === element);
   }
+
+  toJSON() {
+    return{
+      nodes: this.getNodes(),   // JSON.stringify calls each element's toJSON
+      connections: this.getNodeConnections().map((c) => ({ from: c.from.id, to: c.to.id })),
+    }
+  }
+  
+  static fromJSON(json:NodeCanvasJSON): NodeCanvas {      
+      const nodeCanvas = new NodeCanvas("3 / 11", "1 / 11")    
+  
+      const NodeById = new Map<string, BuilderNode>();
+      json.nodes.forEach((elementJSON:ElementJSON) => {
+        const Obj = STOREABLE_ELEMENT[elementJSON.type];
+        if (!Obj) throw new Error(`Unknown node type: ${elementJSON.type}`);
+        NodeById.set(elementJSON.id, Obj.fromJSON(elementJSON, nodeCanvas) as BuilderNode)
+      })
+  
+      nodeCanvas.setNodes([...NodeById.values()])
+      
+      json.connections.forEach(({ from, to }) => {
+        const fromNode = NodeById.get(from);
+        const toNode = NodeById.get(to);
+        if (fromNode && toNode) nodeCanvas.connectNodes(fromNode, toNode);
+      })
+  
+      return nodeCanvas
+    }
 }

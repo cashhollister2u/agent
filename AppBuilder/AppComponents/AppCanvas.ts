@@ -1,8 +1,6 @@
 import { AppComponent } from "./AppComponent.js";
 import { Canvas } from "../../Abstract/Canvas.js";
-import { STOREABLE_ELEMENT, StoredJSON } from "../../Abstract/StoredJSON.js";
-import { BuilderNode } from "../BuilderNodes/BuilderNode.js";
-import { NodeCanvas, NodeConnection } from "../BuilderNodes/NodeCanvas.js";
+import { STOREABLE_ELEMENT, ElementJSON, AppCanvasJSON } from "../../Abstract/StoredJSON.js";
 
 export interface CompConnection {
   from: AppComponent;
@@ -14,7 +12,6 @@ export class AppCanvas extends Canvas {
   YPAD:number = 40
   appWidth: number;
   appHeight: number;
-  nodeCanvas: NodeCanvas | undefined;
   components: AppComponent[];
 
 
@@ -23,7 +20,6 @@ export class AppCanvas extends Canvas {
     this.element.style.position = "relative";
     this.appWidth = 0;
     this.appHeight = 0;
-    this.nodeCanvas = undefined;
     this.components = [];
   }
 
@@ -38,8 +34,6 @@ export class AppCanvas extends Canvas {
 
   setComponents(components:AppComponent[]) { this.components = components; }
 
-  setNodeCanvas(nodeCanvas:NodeCanvas) { this.nodeCanvas = nodeCanvas}
-
   setCompConnections(connections:CompConnection[]){
     this.connections = connections;
   }
@@ -48,27 +42,19 @@ export class AppCanvas extends Canvas {
 
   getCompConnections() { return this.connections; }
 
-  getNodeCanvas() { return this.nodeCanvas; }
-  
   toJSON() {
-    if (!this.nodeCanvas) throw new Error(`Need to define NodeCanvas before serializing Application`);
     return {
       id: this.id,
       type: this.constructor.name,
       label: this.appName, 
-      value: "",
-      x: undefined, 
-      y: undefined,
       width: this.appWidth,
       height: this.appHeight,
-      nodes: this.nodeCanvas?.getNodes(),   // JSON.stringify calls each element's toJSON
       components: this.getComponents(),
-      compConnections: this.connections.map((c) => ({ from: c.from.id, to: c.to.id })),
-      nodeConnections: this.nodeCanvas.getNodeConnections().map((c) => ({ from: c.from.id, to: c.to.id })),
+      connections: this.connections.map((c) => ({ from: c.from.id, to: c.to.id })),
     };
   }
 
-  static fromJSON(json:StoredJSON): AppCanvas {
+  static fromJSON(json:AppCanvasJSON): AppCanvas {
     const appCanvas = new AppCanvas()
     appCanvas.setID(json.id)
     appCanvas.setAppName(json.label)
@@ -77,7 +63,7 @@ export class AppCanvas extends Canvas {
 
     // Rebuild each component by its type name; keyed by saved id for the connections
     const CompById = new Map<string, AppComponent>();
-    json.components.forEach((elementJSON:StoredJSON) => {
+    json.components.forEach((elementJSON:ElementJSON) => {
       const Obj = STOREABLE_ELEMENT[elementJSON.type];
       if (!Obj) throw new Error(`Unknown component type: ${elementJSON.type}`);
       CompById.set(elementJSON.id, Obj.fromJSON(elementJSON, appCanvas))
@@ -85,30 +71,11 @@ export class AppCanvas extends Canvas {
 
     // Saved connections are ids; swap them back for the components
     const connections: CompConnection[] = [];
-    json.compConnections.forEach(({ from, to }) => {
+    json.connections.forEach(({ from, to }) => {
       const fromComp = CompById.get(from);
       const toComp = CompById.get(to);
       if (fromComp && toComp) connections.push({ from: fromComp, to: toComp });
     })
-
-    let nodeCanvas = new NodeCanvas("3 / 11", "1 / 11")    
-
-    const NodeById = new Map<string, BuilderNode>();
-    json.nodes.forEach((elementJSON:StoredJSON) => {
-      const Obj = STOREABLE_ELEMENT[elementJSON.type];
-      if (!Obj) throw new Error(`Unknown node type: ${elementJSON.type}`);
-      NodeById.set(elementJSON.id, Obj.fromJSON(elementJSON, nodeCanvas) as BuilderNode)
-    })
-
-    nodeCanvas.setNodes([...NodeById.values()])
-
-    json.nodeConnections.forEach(({ from, to }) => {
-      const fromNode = NodeById.get(from);
-      const toNode = NodeById.get(to);
-      if (fromNode && toNode) nodeCanvas.connectNodes(fromNode, toNode);
-    })
-
-    appCanvas.setNodeCanvas(nodeCanvas)
 
     appCanvas.setComponents([...CompById.values()])
     appCanvas.setCompConnections(connections)

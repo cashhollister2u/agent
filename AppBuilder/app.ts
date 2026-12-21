@@ -12,7 +12,8 @@ import { VisualComponent } from "./AppComponents/VisualComponent.js";
 import { ClearNode } from "./BuilderNodes/Nodes/ClearNode.js";
 import { InputPopup } from "./BuilderNodes/Popups/InputPopup.js";
 import { cleanError } from "./BuilderNodes/Popups/DataPopup.js";
-import type { SavedApp } from "../Abstract/StoredJSON.js";
+import { Build } from "./Build.js";
+import { SavedBuild } from "../Abstract/StoredJSON.js";
 
 
 // --- Wiring them together ---
@@ -45,7 +46,7 @@ toolbar_options.forEach(({ NodeType, label, grid_row }) => {
 
 
 // Build Button
-function build(load=true) {
+function createBuild(load=true) {
   if (nodeCanvas.getNodes().length == 0) return;
 
   const appCanvas = new AppCanvas()
@@ -114,19 +115,23 @@ function build(load=true) {
     buildWindow = openApp(appCanvas.element, "TODO: App name", appCanvas.appWidth, appCanvas.appHeight)
   }
 
-  return appCanvas
+  return new Build(appCanvas, nodeCanvas)
 }
 
 const buildButton = new ButtonComponent(toolbarCanvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
-buildButton.element.addEventListener("click", () => { build() }) 
+buildButton.element.addEventListener("click", () => { createBuild() }) 
 
 
 // Save Button
 async function saveApp(name: string) {
-  const appCanvas = build(false)
-  appCanvas?.setNodeCanvas(nodeCanvas)
-  appCanvas?.setAppName(name);
-  const app = JSON.parse(JSON.stringify({ nodes: nodeCanvas.getNodes(), app:appCanvas }));  
+  const build = createBuild(false)
+  if  (!build){
+    return new Error("Failed to save app: Failed to create build app.")
+  }
+
+  build.appCanvas.setAppName(name);
+  
+  const app = JSON.parse(JSON.stringify({ build:build }));  
   const path = await window.backend.call("save_app", { name, app });
   console.log("Saved to", path);
 }
@@ -154,27 +159,25 @@ saveButton.element.addEventListener("click", () => {
 
 // Reads MyApps/<name>/app.json, rebuilds the app with its saved state and opens it
 async function loadApp(name:string){
-  const saved = await window.backend.call("load_app", { name }) as SavedApp;
-  const json = saved.app
-
-  if (json.type !== "AppCanvas") throw new Error(`Unknown app object type: ${json.type}`);
-
-  const appCanvas = AppCanvas.fromJSON(json);
+  const saved = await window.backend.call("load_app", { name }) as { build: SavedBuild };
+  if (!saved?.build) throw new Error(`Saved app "${name}" has no build data`);
+  const json = saved.build;
+  const build = Build.fromJSON(json);
 
   if (buildWindow) buildWindow.close();
-  buildWindow = openApp(appCanvas.element, appCanvas.appName, appCanvas.appWidth, appCanvas.appHeight);
-  return appCanvas
+  buildWindow = openApp(build.appCanvas.element, build.appCanvas.appName, build.appCanvas.appWidth, build.appCanvas.appHeight);
+  return build
 }
 
 
-async function loadNodes(appCanvas:AppCanvas) {
+async function loadNodes(build:Build) {
   nodeCanvas.disconnect()
-  nodeCanvas = appCanvas.getNodeCanvas() as NodeCanvas;
+  nodeCanvas = build.nodeCanvas;
   if (!appBuilder) return;
   nodeCanvas.connect(appBuilder)
 }
 
 
 // For Testing
-const clockCanvas = await loadApp("Clock").catch((err) => alert(cleanError(err))) as AppCanvas;
-loadNodes(clockCanvas).catch((err) => alert(cleanError(err)));
+const build = await loadApp("Clock").catch((err) => alert(cleanError(err))) as Build;
+loadNodes(build).catch((err) => alert(cleanError(err)));
