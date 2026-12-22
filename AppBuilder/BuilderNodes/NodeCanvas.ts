@@ -149,8 +149,11 @@ export class NodeCanvas extends Canvas {
     return{
       id:this.id,
       name: this.appName,
-      nodes: this.getNodes(),   // JSON.stringify calls each element's toJSON
-      connections: this.getNodeConnections().map((c) => ({ from: c.from.id, to: c.to.id })),
+      // Each node lists the ids it sends to; its inputs come from the other nodes' lists
+      nodes: this.getNodes().map((node) => {
+        const to = this.outputsOf(node).map((target) => target.id);
+        return to.length ? { ...node.toJSON(), to } : node.toJSON();
+      }),
     }
   }
   
@@ -166,10 +169,13 @@ export class NodeCanvas extends Canvas {
   
       nodeCanvas.setNodes([...NodeById.values()])
       
-      json.connections.forEach(({ from, to }) => {
-        const fromNode = NodeById.get(from);
-        const toNode = NodeById.get(to);
-        if (fromNode && toNode) nodeCanvas.connectNodes(fromNode, toNode);
+      // Second pass: every node exists now, so each "to" id can be resolved
+      json.nodes.forEach((elementJSON:ElementJSON) => {
+        const fromNode = NodeById.get(elementJSON.id);
+        (elementJSON.to ?? []).forEach((toId) => {
+          const toNode = NodeById.get(toId);
+          if (fromNode && toNode) nodeCanvas.connectNodes(fromNode, toNode);
+        })
       })
 
       nodeCanvas.id = json.id

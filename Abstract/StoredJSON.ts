@@ -15,13 +15,12 @@ import { DataNode } from "../AppBuilder/BuilderNodes/Nodes/DataNode.js";
 export interface NodeCanvasJSON {
   id: ReturnType<typeof crypto.randomUUID>;
   name: string;
-  nodes: ElementJSON[],
-  connections: { from: string; to: string }[]; // I am not storing the svg path need to add in on load using "createPath()"
+  nodes: ElementJSON[]
 }
 
 // What toJSON writes; saved connections hold ids, not objects
 export interface ElementJSON {
-  id: ReturnType<typeof crypto.randomUUID>;
+  id: string;
   type: string;
   label: string,
   value: unknown,
@@ -30,6 +29,7 @@ export interface ElementJSON {
   width: number,
   height: number,
   args?: unknown[],
+  to?: string[],
 }
 
 // Any class that can rebuild itself from its saved JSON

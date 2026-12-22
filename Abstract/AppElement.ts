@@ -29,7 +29,7 @@ export abstract class AppElement{
         value:unknown, 
         x:number, y:number, 
         width:number, height:number) {
-        this.id = crypto.randomUUID();
+        this.id = canvas.newId(this.constructor.name.replace(/(Node|Component)$/, "").toLowerCase());
         this.element = document.createElement("div");
         this.canvas = canvas;
         this.defaultLabel = label;
@@ -52,7 +52,11 @@ export abstract class AppElement{
     
     run() {}
 
-    setID(id:string) {}
+    // Use this (not `id =`) for ids from a saved file, so the canvas won't hand them out again
+    setID(id:string) {
+        this.id = id;
+        this.canvas.claimId(id);
+    }
 
     setValue(newValue:unknown) {
         this.value = newValue;

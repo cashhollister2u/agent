@@ -11,6 +11,8 @@ export abstract class Canvas<E extends AppElement = AppElement, C extends Connec
   appName: string;
   element: HTMLDivElement;
   connections: C[];
+  // Every element id handed out or loaded on this canvas, so new ids never collide
+  usedIds: Set<string> = new Set();
 
   constructor(grid_column: string, grid_row: string) {
     this.id = crypto.randomUUID();
@@ -30,6 +32,18 @@ export abstract class Canvas<E extends AppElement = AppElement, C extends Connec
 
   disconnect() { 
       this.element.remove();
+  }
+
+  newId(prefix:string): string {
+    let n = 1;
+    while (this.usedIds.has(`${prefix}${n}`)) n++;
+    const id = `${prefix}${n}`;
+    this.usedIds.add(id);
+    return id;
+  }
+
+  claimId(id:string) {
+    this.usedIds.add(id);
   }
 
   setAppName(name:string) {

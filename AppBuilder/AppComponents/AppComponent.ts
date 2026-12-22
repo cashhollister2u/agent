@@ -19,8 +19,4 @@ export class AppComponent extends AppElement {
     appComponent.setID(json.id);
     return appComponent;
   }
-
-  setID(id:string) {
-    this.id = id;
-  }
 }

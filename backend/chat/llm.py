@@ -2,7 +2,7 @@
 
 Config via environment variables:
   OLLAMA_HOST   default http://localhost:11434
-  OLLAMA_MODEL  default llama3.1:8b  (see `ollama list` for installed models)
+  OLLAMA_MODEL  see `ollama list` for installed models
 """
 import json
 import os

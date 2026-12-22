@@ -220,7 +220,7 @@ export class BuilderNode extends AppElement {
   static fromJSON(json:ElementJSON , canvas: NodeCanvas): BuilderNode {
     const Cls = this as unknown as new (label: string, canvas: NodeCanvas, x: number, y: number) => BuilderNode;
     const node = new Cls(json.label, canvas, json.x, json.y);
-    node.id = json.id;
+    node.setID(json.id);
     node.setValue(json.value);
     node.setSize(json.width, json.height);
     return node;
