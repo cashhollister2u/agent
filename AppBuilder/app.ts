@@ -12,8 +12,7 @@ import { VisualComponent } from "./AppComponents/VisualComponent.js";
 import { ClearNode } from "./BuilderNodes/Nodes/ClearNode.js";
 import { InputPopup } from "./BuilderNodes/Popups/InputPopup.js";
 import { cleanError } from "./BuilderNodes/Popups/DataPopup.js";
-import { Build } from "./Build.js";
-import { SavedBuild } from "../Abstract/StoredJSON.js";
+import { NodeCanvasJSON } from "../Abstract/StoredJSON.js";
 
 
 // --- Wiring them together ---
@@ -46,7 +45,7 @@ toolbar_options.forEach(({ NodeType, label, grid_row }) => {
 
 
 // Build Button
-function createBuild(load=true) {
+function buildApp(nodeCanvas:NodeCanvas,load=true) {
   if (nodeCanvas.getNodes().length == 0) return;
 
   const appCanvas = new AppCanvas()
@@ -104,36 +103,26 @@ function createBuild(load=true) {
   appCanvas.setDims(appWidth,appHeight)
   appCanvas.setComponents(components)
   appCanvas.setCompConnections(connections);
+  appCanvas.setAppName(nodeCanvas.appName);
 
   if (load) {
     const application = document.getElementById("application");
     if (!application) return;
-    
     appCanvas.connect(application)
-
-    if (buildWindow) buildWindow.close()
-    buildWindow = openApp(appCanvas.element, "TODO: App name", appCanvas.appWidth, appCanvas.appHeight)
+    openAppCanvas(appCanvas)
   }
-
-  return new Build(appCanvas, nodeCanvas)
+  return appCanvas
 }
 
 const buildButton = new ButtonComponent(toolbarCanvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
-buildButton.element.addEventListener("click", () => { createBuild() }) 
+buildButton.element.addEventListener("click", () => { buildApp(nodeCanvas) }) 
 
 
 // Save Button
 async function saveApp(name: string) {
-  const build = createBuild(false)
-  if  (!build){
-    return new Error("Failed to save app: Failed to create build app.")
-  }
-
-  build.appCanvas.setAppName(name);
-  
-  const app = JSON.parse(JSON.stringify({ build:build }));  
-  const path = await window.backend.call("save_app", { name, app });
-  console.log("Saved to", path);
+  nodeCanvas.setAppName(name)
+  const app = JSON.parse(JSON.stringify({ nodeCanvas: nodeCanvas }));  
+  await window.backend.call("save_app", { name, app });
 }
 
 const saveButton = new ButtonComponent(toolbarCanvas, "Save", "", 0,
@@ -153,31 +142,33 @@ saveButton.element.addEventListener("click", () => {
 
 
 
-
-
-
-
-// Reads MyApps/<name>/app.json, rebuilds the app with its saved state and opens it
-async function loadApp(name:string){
-  const saved = await window.backend.call("load_app", { name }) as { build: SavedBuild };
-  if (!saved?.build) throw new Error(`Saved app "${name}" has no build data`);
-  const json = saved.build;
-  const build = Build.fromJSON(json);
-
-  if (buildWindow) buildWindow.close();
-  buildWindow = openApp(build.appCanvas.element, build.appCanvas.appName, build.appCanvas.appWidth, build.appCanvas.appHeight);
-  return build
+async function loadNodeCanvas(name:string) {
+  const saved = await window.backend.call("load_app", { name }) as { nodeCanvas: NodeCanvasJSON };
+  if (!saved?.nodeCanvas) throw new Error(`Saved app "${name}" has no node canvas data`);
+  const json = saved.nodeCanvas;
+  const nodeCanvas = NodeCanvas.fromJSON(json);
+  return nodeCanvas
 }
 
+function openAppCanvas(appCanvas:AppCanvas){
+  if (buildWindow) buildWindow.close();
+  buildWindow = openApp(
+    appCanvas.element, 
+    appCanvas.appName, 
+    appCanvas.appWidth,
+    appCanvas.appHeight);
+}
 
-async function loadNodes(build:Build) {
+async function loadNodes(newCanvas:NodeCanvas) {
   nodeCanvas.disconnect()
-  nodeCanvas = build.nodeCanvas;
+  nodeCanvas = newCanvas
   if (!appBuilder) return;
   nodeCanvas.connect(appBuilder)
 }
 
 
 // For Testing
-const build = await loadApp("Clock").catch((err) => alert(cleanError(err))) as Build;
-loadNodes(build).catch((err) => alert(cleanError(err)));
+const testNodeCanvas = await loadNodeCanvas("TipCalculator").catch((err) => alert(cleanError(err))) as NodeCanvas;
+const testAppCanvas = buildApp(testNodeCanvas, false) as AppCanvas;
+openAppCanvas(testAppCanvas);
+loadNodes(testNodeCanvas).catch((err) => alert(cleanError(err)));

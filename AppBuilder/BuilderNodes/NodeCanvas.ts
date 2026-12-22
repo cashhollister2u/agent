@@ -147,6 +147,8 @@ export class NodeCanvas extends Canvas {
 
   toJSON() {
     return{
+      id:this.id,
+      name: this.appName,
       nodes: this.getNodes(),   // JSON.stringify calls each element's toJSON
       connections: this.getNodeConnections().map((c) => ({ from: c.from.id, to: c.to.id })),
     }
@@ -169,7 +171,10 @@ export class NodeCanvas extends Canvas {
         const toNode = NodeById.get(to);
         if (fromNode && toNode) nodeCanvas.connectNodes(fromNode, toNode);
       })
-  
+
+      nodeCanvas.id = json.id
+      nodeCanvas.setAppName(json.name)  
+      
       return nodeCanvas
     }
 }

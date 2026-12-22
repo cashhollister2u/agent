@@ -11,26 +11,12 @@ import { DisplayNode } from "../AppBuilder/BuilderNodes/Nodes/DisplayNode.js";
 import { IntervalNode } from "../AppBuilder/BuilderNodes/Nodes/IntervalNode.js";
 import { DataNode } from "../AppBuilder/BuilderNodes/Nodes/DataNode.js";
 
-export interface SavedBuild {
-  appCanvas: AppCanvasJSON,
-  nodeCanvas: NodeCanvasJSON
-}
 
 export interface NodeCanvasJSON {
   id: ReturnType<typeof crypto.randomUUID>;
-  type: string;
+  name: string;
   nodes: ElementJSON[],
   connections: { from: string; to: string }[]; // I am not storing the svg path need to add in on load using "createPath()"
-}
-
-export interface AppCanvasJSON {
-  id: ReturnType<typeof crypto.randomUUID>;
-  type: string;
-  label: string,
-  width: number,
-  height: number,
-  components: ElementJSON[],
-  connections: { from: string; to: string }[];
 }
 
 // What toJSON writes; saved connections hold ids, not objects

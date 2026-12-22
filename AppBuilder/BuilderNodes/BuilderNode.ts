@@ -4,7 +4,7 @@ import { AppComponent } from "../AppComponents/AppComponent.js";
 import { ContextMenu } from "./Popups/ContextMenu.js";
 import { NodeCanvas } from "./NodeCanvas.js";
 import { AppElement } from "../../Abstract/AppElement.js"
-import { ElementJSON, SavedBuild } from "../../Abstract/StoredJSON.js";
+import { ElementJSON } from "../../Abstract/StoredJSON.js";
 
 const NODE_SIZE = 90; // starting width/height of a new node
 const MIN_SIZE = 50; // smallest a node can be resized to
