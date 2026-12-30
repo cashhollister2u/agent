@@ -44,13 +44,17 @@ def chat(params):
 
     The UI's history already ends with the latest user message; fall back to
     `message` alone if no history was sent.
+
+    Optional:
+      "format": "json", or a JSON schema dict, to force the reply to be valid JSON
+      "num_predict": max reply length in tokens (default 512)
     """
     history = params.get("history") or [{"role": "user", "content": params["message"]}]
     messages = [{"role": "system", "content": SYSTEM_PROMPT}] + [
         {"role": m["role"], "content": m["content"]} for m in history
     ]
 
-    data = _post("/api/chat", {
+    payload = {
         "model": params.get("model") or OLLAMA_MODEL,
         "messages": messages,
         "stream": False,
@@ -58,8 +62,13 @@ def chat(params):
         "keep_alive": "30m",     # keep the model loaded between requests
         "options": {
             "temperature": 0.2,  # more predictable code, less rambling
-            "num_predict": 512,  # hard cap on reply length (tokens)
+            "num_predict": params.get("num_predict", 512),  # hard cap on reply length (tokens)
             "num_ctx": 4096,     # smaller context window = faster prompt processing, less memory
         },
-    })
+    }
+    # Only sent when asked for, so existing callers get the same request as before
+    if params.get("format"):
+        payload["format"] = params["format"]
+
+    data = _post("/api/chat", payload)
     return data["message"]["content"]
