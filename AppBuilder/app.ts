@@ -18,7 +18,7 @@ import { NodeCanvasJSON } from "../Abstract/StoredJSON.js";
 // --- Wiring them together ---
 const appBuilder = document.getElementById("application");
 if (!appBuilder) throw new Error('No element with id "application" in index.html');
-let nodeCanvas = new NodeCanvas("3 / 11", "1 / 11");
+let nodeCanvas = await newNodeCanvas()
 const toolbarCanvas = new AppCanvas("1 / 3", "1 / 11");
 
 nodeCanvas.connect(appBuilder)
@@ -129,7 +129,7 @@ const saveButton = new ButtonComponent(toolbarCanvas, "Save", "", 0,
   buttonHeight * (toolbar_options.length + 1), "100%", buttonHeight);
 
 saveButton.element.addEventListener("click", () => {
-  new InputPopup("Type app name...", "", async (name: string) => {
+  new InputPopup(nodeCanvas.appName, "", async (name: string) => {
     try {
       await saveApp(name.trim());
     } catch (err) {
@@ -166,9 +166,36 @@ async function loadNodes(newCanvas:NodeCanvas) {
   nodeCanvas.connect(appBuilder)
 }
 
+async function newNodeCanvas() {
+  const tmpNodeCanvas = await loadNodeCanvas("Tmp").catch((err) => alert(cleanError(err))) as NodeCanvas;
+  new InputPopup("Enter app name...", "", async (name: string) => {
+    try {
+      tmpNodeCanvas.setAppName(name.trim());
+    } catch (err) {
+      alert(cleanError(err));  
+    }
+  }, true, "Enter the app name:");
+
+  return tmpNodeCanvas  
+}
+
+
+async function generateNodes(app_name:string, prompt:string) {
+    const generated = await window.backend.call("generate_nodes", { app_name, prompt }) as { nodeCanvas: NodeCanvasJSON };
+    if (!generated?.nodeCanvas) throw new Error(`Saved app "${app_name}" has no node canvas data`);
+    const json = generated.nodeCanvas;
+    console.log(json)
+    const generatedNodeCanvas = NodeCanvas.fromJSON(json);
+    console.log(generatedNodeCanvas.nodes[0].x)
+    return generatedNodeCanvas
+}
+
 
 // For Testing
-const testNodeCanvas = await loadNodeCanvas("TipCalculator").catch((err) => alert(cleanError(err))) as NodeCanvas;
-const testAppCanvas = buildApp(testNodeCanvas, false) as AppCanvas;
-openAppCanvas(testAppCanvas);
-loadNodes(testNodeCanvas).catch((err) => alert(cleanError(err)));
+// const testNodeCanvas = await loadNodeCanvas("Clock").catch((err) => alert(cleanError(err))) as NodeCanvas;
+// const testAppCanvas = buildApp(testNodeCanvas, false) as AppCanvas;
+// openAppCanvas(testAppCanvas);
+// loadNodes(testNodeCanvas).catch((err) => alert(cleanError(err)));
+
+const demoCanvas = await generateNodes(nodeCanvas.appName, "")
+loadNodes(demoCanvas).catch((err) => alert(cleanError(err)));

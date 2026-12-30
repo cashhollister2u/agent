@@ -222,7 +222,7 @@ export class BuilderNode extends AppElement {
     const node = new Cls(json.label, canvas, json.x, json.y);
     node.setID(json.id);
     node.setValue(json.value);
-    node.setSize(json.width, json.height);
+    node.setSize(json.width ?? NODE_SIZE, json.height ?? NODE_SIZE);
     return node;
   }
 }

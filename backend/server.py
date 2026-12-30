@@ -10,7 +10,7 @@ import contextlib
 import json
 import sys
 
-
+from generate_app import generate_nodes
 from save_app import save_app, load_app, list_apps
 from chat import chat, VectorDatabase
 
@@ -84,6 +84,7 @@ METHODS = {
     "chat": chat,
     # "retrieve_context": retrieve_context,
     "save_app": save_app,
+    "generate_nodes":generate_nodes,
     "load_app": load_app,
     "list_apps": list_apps,
     "run_function": run_function,
