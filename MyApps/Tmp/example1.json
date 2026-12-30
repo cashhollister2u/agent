@@ -1,0 +1,31 @@
+{
+  "nodeCanvas": {
+    "id": "clock_app_001",
+    "name": "Clock",
+    "nodes": [
+      {
+        "id": "interval_time",
+        "type": "IntervalNode",
+        "label": "1",
+        "x": 50,
+        "y": 50,
+        "to": ["data_clock"]
+      },
+      {
+        "id": "data_clock",
+        "type": "DataNode",
+        "label": "Current Time",
+        "x": 150,
+        "y": 250,
+        "to": ["display_time"]
+      },
+      {
+        "id": "display_time",
+        "type": "DisplayNode",
+        "label": "12:00:00",
+        "x": 250,
+        "y": 450
+      }
+    ]
+  }
+}

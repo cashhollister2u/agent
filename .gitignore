@@ -1,7 +1,10 @@
 /node_modules
 dist/
 python_train_standalone/
-/MyApps
+/MyApps/*
+!/MyApps/index.html
+!/MyApps/openApp.ts
+!/MyApps/Tmp/
 __pycache__/
 *.py[cod]
 .DS_Store
