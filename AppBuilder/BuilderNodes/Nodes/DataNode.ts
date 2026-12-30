@@ -39,7 +39,6 @@ export class DataNode extends DataElement(BuilderNode) {
   }
 
   static fromJSON(json:ElementJSON , canvas: NodeCanvas): BuilderNode {
-    // super (not BuilderNode.) keeps `this` = DataNode, so fromJSON constructs a DataNode
     const node = super.fromJSON(json, canvas)
     node.setValue(json.value ?? DEFAULT_FUNCTION);
     return node

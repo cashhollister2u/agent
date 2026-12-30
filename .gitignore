@@ -8,3 +8,5 @@ python_train_standalone/
 __pycache__/
 *.py[cod]
 .DS_Store
+test2.txt
+test.txt

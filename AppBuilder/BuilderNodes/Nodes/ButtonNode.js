@@ -15,4 +15,10 @@ export class ButtonNode extends InputElement(BuilderNode) {
       this.setLabel(newLabel);
     });
   }
+
+  static fromJSON(json , canvas) {
+      const node = super.fromJSON(json, canvas)
+      node.setValue(json.value ?? json.label);
+      return node
+  }
 }

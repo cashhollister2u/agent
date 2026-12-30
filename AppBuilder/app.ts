@@ -117,11 +117,16 @@ function buildApp(nodeCanvas:NodeCanvas,load=true) {
 const buildButton = new ButtonComponent(toolbarCanvas, "Build", "", 0, buttonHeight*toolbar_options.length, "100%", buttonHeight)
 buildButton.element.addEventListener("click", () => { buildApp(nodeCanvas) }) 
 
+function toJSON(nodeCanvas:NodeCanvas) {
+  const json = JSON.parse(JSON.stringify({ nodeCanvas: nodeCanvas }));  
+  return json
+}
 
 // Save Button
 async function saveApp(name: string) {
   nodeCanvas.setAppName(name)
-  const app = JSON.parse(JSON.stringify({ nodeCanvas: nodeCanvas }));  
+  const json = toJSON(nodeCanvas)
+  const app = JSON.parse(JSON.stringify({ nodeCanvas: json }));  
   await window.backend.call("save_app", { name, app });
 }
 
@@ -166,36 +171,53 @@ async function loadNodes(newCanvas:NodeCanvas) {
   nodeCanvas.connect(appBuilder)
 }
 
-async function newNodeCanvas() {
-  const tmpNodeCanvas = await loadNodeCanvas("Tmp").catch((err) => alert(cleanError(err))) as NodeCanvas;
-  new InputPopup("Enter app name...", "", async (name: string) => {
-    try {
-      tmpNodeCanvas.setAppName(name.trim());
-    } catch (err) {
-      alert(cleanError(err));  
-    }
-  }, true, "Enter the app name:");
+function askAppName(): Promise<string> {
+  return new Promise((resolve) => {
+    const popup = new InputPopup("Enter app name...", "", (name: string) => {
+      resolve(name.trim() || "Untitled");
+    }, true, "Enter the app name:");
+    const close = popup.close.bind(popup);
+    popup.close = () => { close(); resolve("Untitled"); }; 
+  });
+}
 
-  return tmpNodeCanvas  
+async function newNodeCanvas() {
+  const canvas = await loadNodeCanvas("Tmp").catch((err) => {
+    alert(cleanError(err));
+    return new NodeCanvas("3 / 11", "1 / 11");
+  });
+  canvas.setAppName(await askAppName());
+  return canvas;
 }
 
 
-async function generateNodes(app_name:string, prompt:string) {
-    const generated = await window.backend.call("generate_nodes", { app_name, prompt }) as { nodeCanvas: NodeCanvasJSON };
-    if (!generated?.nodeCanvas) throw new Error(`Saved app "${app_name}" has no node canvas data`);
-    const json = generated.nodeCanvas;
-    console.log(json)
-    const generatedNodeCanvas = NodeCanvas.fromJSON(json);
-    console.log(generatedNodeCanvas.nodes[0].x)
-    return generatedNodeCanvas
+async function generateNodes(nodeCanvas:NodeCanvas, prompt:string) {
+  const current_json = toJSON(nodeCanvas)
+  const generated = await window.backend.call("generate_nodes", { app_name:nodeCanvas.appName, prompt:prompt, app:current_json }) as { nodeCanvas: NodeCanvasJSON };
+  if (!generated?.nodeCanvas) throw new Error(`Saved app "${nodeCanvas.appName}" has no node canvas data`);
+  const json = generated.nodeCanvas;
+  const generatedNodeCanvas = NodeCanvas.fromJSON(json);
+  return generatedNodeCanvas
 }
 
 
 // For Testing
+
 // const testNodeCanvas = await loadNodeCanvas("Clock").catch((err) => alert(cleanError(err))) as NodeCanvas;
 // const testAppCanvas = buildApp(testNodeCanvas, false) as AppCanvas;
 // openAppCanvas(testAppCanvas);
 // loadNodes(testNodeCanvas).catch((err) => alert(cleanError(err)));
 
-const demoCanvas = await generateNodes(nodeCanvas.appName, "")
+
+// App Name :  String Evaluation App
+console.log(nodeCanvas.appName)
+let demoCanvas = await generateNodes(nodeCanvas, "can you add a node for each number from 0-9 and connect each to a data node")
 loadNodes(demoCanvas).catch((err) => alert(cleanError(err)));
+
+demoCanvas = await generateNodes(nodeCanvas, "can you keep the existing nodes and connect nodes for each operator (+,-,/,*,=) to the existing data node")
+loadNodes(demoCanvas).catch((err) => alert(cleanError(err)));
+
+demoCanvas = await generateNodes(nodeCanvas, "can you keep the existing json just change the x,y,width,lenght of the nodes to make it appear more like a calculator.")
+loadNodes(demoCanvas).catch((err) => alert(cleanError(err)));
+
+// funciton prompt: can you evaluate a list of values containing integers and strings as a math equation if the last value is an = sign else return the list as a string
